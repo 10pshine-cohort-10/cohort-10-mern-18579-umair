@@ -1,8 +1,11 @@
 const express = require("express");
+const requestLogger = require("./middlewares/requestLogger");
+const notFound = require("./middlewares/notFound");
+const errorHandler = require("./middlewares/errorHandler");
 
 const app = express();
 
-// parse json body
+app.use(requestLogger);
 app.use(express.json());
 
 /**
@@ -13,5 +16,8 @@ app.use(express.json());
 app.get("/api/health", (req, res) => {
   res.status(200).json({ status: "ok" });
 });
+
+app.use(notFound);
+app.use(errorHandler);
 
 module.exports = app;
