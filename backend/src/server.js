@@ -22,7 +22,8 @@ const startServer = async () => {
 
       logger.info(`Server running on port ${PORT}`);
     });
-  } catch {
+  } catch (error) {
+    logger.error(error, "failed to start the app");
     process.exit(1);
   }
 };
