@@ -3,6 +3,7 @@ require("dotenv").config();
 const app = require("./app");
 const connectDB = require("./config/db");
 const logger = require("./utils/logger");
+const User = require("./models/User");
 
 const PORT = process.env.PORT || 5000;
 
@@ -13,6 +14,7 @@ const PORT = process.env.PORT || 5000;
 const startServer = async () => {
   try {
     await connectDB();
+        await User.init();
 
     app.listen(PORT, (error) => {
       if (error) {
