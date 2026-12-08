@@ -21,7 +21,8 @@ const isFilled = (value) => typeof value === "string" && value.trim() !== "";
  * @param {string} password
  * @returns {boolean}
  */
-const isTooLong = (password) => Buffer.byteLength(password, "utf8") > MAX_PASSWORD_BYTES;
+const isTooLong = (password) =>
+  Buffer.byteLength(password, "utf8") > MAX_PASSWORD_BYTES;
 
 /**
  * returns the JWT secret or throws if it is missing
@@ -87,14 +88,17 @@ const signup = async ({ name, email, password }) => {
 
   const hashedPassword = await bcrypt.hash(password, SALT_ROUNDS);
 
-  try {
-    const user = await User.create({
-      name: name.trim(),
-      email: normalizedEmail,
-      password: hashedPassword,
-    });
+  const user = new User({
+    name: name.trim(),
+    email: normalizedEmail,
+    password: hashedPassword,
+  });
+  const token = createToken(user._id.toString());
 
-    return { user: toSafeUser(user), token: createToken(user._id.toString()) };
+  try {
+    await user.save();
+
+    return { user: toSafeUser(user), token };
   } catch (error) {
     if (error.code === 11000) {
       throw new AppError("Email is already registered", 409);
@@ -117,7 +121,9 @@ const login = async ({ email, password }) => {
     throw new AppError("Invalid email or password", 401);
   }
 
-  const user = await User.findOne({ email: email.toLowerCase().trim() }).select("+password");
+  const user = await User.findOne({ email: email.toLowerCase().trim() }).select(
+    "+password",
+  );
   const isMatch = user ? await bcrypt.compare(password, user.password) : false;
 
   if (!isMatch) {
