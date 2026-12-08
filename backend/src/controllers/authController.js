@@ -37,4 +37,32 @@ const login = async (req, res, next) => {
   }
 };
 
-module.exports = { signup, login };
+/**
+ * returns the logged-in user
+ * @param {import("express").Request} req
+ * @param {import("express").Response} res
+ * @param {import("express").NextFunction} next
+ * @returns {Promise<void>}
+ */
+const getMe = async (req, res, next) => {
+  try {
+    const user = await authService.getUserById(req.userId);
+
+    res.status(200).json({ user });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * logs out the user (the client deletes the token)
+ * @param {import("express").Request} req
+ * @param {import("express").Response} res
+ * @returns {void}
+ */
+const logout = (req, res) => {
+  logger.info({ userId: req.userId }, "user logged out");
+  res.status(200).json({ message: "Logged out successfully" });
+};
+
+module.exports = { signup, login, getMe, logout };
