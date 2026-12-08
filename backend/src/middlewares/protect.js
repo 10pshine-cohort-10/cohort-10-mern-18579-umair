@@ -16,9 +16,11 @@ const protect = (req, _res, next) => {
     return next(new AppError("JWT_SECRET is not defined", 500));
   }
 
-  const [scheme, token] = (req.headers.authorization || "").split(" ");
+  const [scheme, token] = (req.headers.authorization || "")
+    .split(" ")
+    .filter(Boolean);
 
-  if (scheme !== "Bearer" || !token) {
+  if (scheme?.toLowerCase() !== "bearer" || !token) {
     return next(new AppError("Not authorized, please log in", 401));
   }
 
