@@ -3,6 +3,7 @@ require("dotenv").config();
 const app = require("./app");
 const connectDB = require("./config/db");
 const logger = require("./utils/logger");
+const User = require("./models/User");
 
 const PORT = process.env.PORT || 5000;
 
@@ -12,7 +13,11 @@ const PORT = process.env.PORT || 5000;
  */
 const startServer = async () => {
   try {
+    if (!process.env.JWT_SECRET) {
+      throw new Error("JWT_SECRET is not defined");
+    }
     await connectDB();
+    await User.init();
 
     app.listen(PORT, (error) => {
       if (error) {
