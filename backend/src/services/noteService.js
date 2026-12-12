@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 const Note = require("../models/Note");
 const AppError = require("../utils/AppError");
+const sanitizeContent = require("../utils/sanitizeContent");
 
 /**
  * finds a note that belongs to the user
@@ -27,7 +28,11 @@ const findUserNote = async (userId, noteId) => {
  * @param {{ title?: string, content?: string }} data
  */
 const createNote = async (userId, { title, content }) => {
-  return Note.create({ title, content: content ?? "", owner: userId });
+  return Note.create({
+    title,
+    content: sanitizeContent(content ?? ""),
+    owner: userId,
+  });
 };
 
 /**
@@ -64,7 +69,7 @@ const updateNote = async (userId, noteId, { title, content }) => {
     note.title = title;
   }
   if (content !== undefined) {
-    note.content = content ?? "";
+    note.content = sanitizeContent(content ?? "");
   }
 
   return note.save();
