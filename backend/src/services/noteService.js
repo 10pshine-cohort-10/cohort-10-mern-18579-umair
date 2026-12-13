@@ -1,0 +1,88 @@
+const mongoose = require("mongoose");
+const Note = require("../models/Note");
+const AppError = require("../utils/AppError");
+const sanitizeContent = require("../utils/sanitizeContent");
+
+/**
+ * finds a note that belongs to the user
+ * @param {string} userId
+ * @param {string} noteId
+ */
+const findUserNote = async (userId, noteId) => {
+  if (!mongoose.isValidObjectId(noteId)) {
+    throw new AppError("Note not found", 404);
+  }
+
+  const note = await Note.findOne({ _id: noteId, owner: userId });
+
+  if (!note) {
+    throw new AppError("Note not found", 404);
+  }
+
+  return note;
+};
+
+/**
+ * creates a new note for the user
+ * @param {string} userId
+ * @param {{ title?: string, content?: string }} data
+ */
+const createNote = async (userId, { title, content }) => {
+  return Note.create({
+    title,
+    content: sanitizeContent(content ?? ""),
+    owner: userId,
+  });
+};
+
+/**
+ * gets all notes of the user, latest first
+ * @param {string} userId
+ */
+const getNotes = async (userId) => {
+  return Note.find({ owner: userId }).sort({ updatedAt: -1 });
+};
+
+/**
+ * gets one note of the user
+ * @param {string} userId
+ * @param {string} noteId
+ */
+const getNoteById = async (userId, noteId) => {
+  return findUserNote(userId, noteId);
+};
+
+/**
+ * updates the title and/or content of a note
+ * @param {string} userId
+ * @param {string} noteId
+ * @param {{ title?: string, content?: string }} data
+ */
+const updateNote = async (userId, noteId, { title, content }) => {
+  if (title === undefined && content === undefined) {
+    throw new AppError("Nothing to update", 400);
+  }
+
+  const note = await findUserNote(userId, noteId);
+
+  if (title !== undefined) {
+    note.title = title;
+  }
+  if (content !== undefined) {
+    note.content = sanitizeContent(content ?? "");
+  }
+
+  return note.save();
+};
+
+/**
+ * deletes a note of the user
+ * @param {string} userId
+ * @param {string} noteId
+ */
+const deleteNote = async (userId, noteId) => {
+  const note = await findUserNote(userId, noteId);
+  await note.deleteOne();
+};
+
+module.exports = { createNote, getNotes, getNoteById, updateNote, deleteNote };
