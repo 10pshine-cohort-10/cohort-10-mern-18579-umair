@@ -3,7 +3,7 @@ const logger = require("../utils/logger");
 
 /**
  * creates a new note
- * @param {import("express").Request} req
+ * @param {import("../types").AuthRequest} req
  * @param {import("express").Response} res
  * @param {import("express").NextFunction} next
  * @returns {Promise<void>}
@@ -21,7 +21,7 @@ const createNote = async (req, res, next) => {
 
 /**
  * returns all notes of the logged-in user
- * @param {import("express").Request} req
+ * @param {import("../types").AuthRequest} req
  * @param {import("express").Response} res
  * @param {import("express").NextFunction} next
  * @returns {Promise<void>}
@@ -38,7 +38,7 @@ const getNotes = async (req, res, next) => {
 
 /**
  * returns one note
- * @param {import("express").Request} req
+ * @param {import("../types").AuthRequest} req
  * @param {import("express").Response} res
  * @param {import("express").NextFunction} next
  * @returns {Promise<void>}
@@ -55,14 +55,18 @@ const getNoteById = async (req, res, next) => {
 
 /**
  * updates a note
- * @param {import("express").Request} req
+ * @param {import("../types").AuthRequest} req
  * @param {import("express").Response} res
  * @param {import("express").NextFunction} next
  * @returns {Promise<void>}
  */
 const updateNote = async (req, res, next) => {
   try {
-    const note = await noteService.updateNote(req.userId, req.params.id, req.body ?? {});
+    const note = await noteService.updateNote(
+      req.userId,
+      req.params.id,
+      req.body ?? {},
+    );
 
     logger.info({ noteId: note.id }, "note updated");
     res.status(200).json({ note });
@@ -73,7 +77,7 @@ const updateNote = async (req, res, next) => {
 
 /**
  * deletes a note
- * @param {import("express").Request} req
+ * @param {import("../types").AuthRequest} req
  * @param {import("express").Response} res
  * @param {import("express").NextFunction} next
  * @returns {Promise<void>}
