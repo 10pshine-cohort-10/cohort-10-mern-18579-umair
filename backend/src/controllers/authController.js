@@ -39,7 +39,7 @@ const login = async (req, res, next) => {
 
 /**
  * returns the logged-in user
- * @param {import("express").Request} req
+ * @param {import("../types").AuthRequest} req
  * @param {import("express").Response} res
  * @param {import("express").NextFunction} next
  * @returns {Promise<void>}
@@ -56,7 +56,7 @@ const getMe = async (req, res, next) => {
 
 /**
  * logs out the user (the client deletes the token)
- * @param {import("express").Request} req
+ * @param {import("../types").AuthRequest} req
  * @param {import("express").Response} res
  * @returns {void}
  */
