@@ -20,11 +20,8 @@ const userSchema = new mongoose.Schema(
       select: false,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
-
-/** @type {import("mongoose").Model<any>} */
-
 
 const User = mongoose.model("User", userSchema);
 

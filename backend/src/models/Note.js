@@ -19,12 +19,11 @@ const noteSchema = new mongoose.Schema(
       required: true,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 noteSchema.index({ owner: 1, updatedAt: -1 });
 
-/** @type {import("mongoose").Model<any>} */
 const Note = mongoose.model("Note", noteSchema);
 
 module.exports = Note;
