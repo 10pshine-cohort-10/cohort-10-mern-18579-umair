@@ -1,4 +1,5 @@
 const express = require("express");
+const helmet = require("helmet");
 const requestLogger = require("./middlewares/requestLogger");
 const notFound = require("./middlewares/notFound");
 const errorHandler = require("./middlewares/errorHandler");
@@ -8,6 +9,7 @@ const noteRoutes = require("./routes/noteRoutes");
 
 const app = express();
 
+app.use(helmet());
 app.use(requestLogger);
 app.use(express.json());
 
