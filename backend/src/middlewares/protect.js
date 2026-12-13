@@ -4,7 +4,7 @@ const logger = require("../utils/logger");
 
 /**
  * allows the request only if it has a valid JWT
- * @param {import("express").Request} req
+ * @param {import("../types").AuthRequest} req
  * @param {import("express").Response} _res
  * @param {import("express").NextFunction} next
  * @returns {void}
@@ -27,7 +27,7 @@ const protect = (req, _res, next) => {
   try {
     const payload = jwt.verify(token, secret, { algorithms: ["HS256"] });
 
-    if (typeof payload !== "object" || !payload.id) {
+    if (typeof payload !== "object" || typeof payload.id !== "string") {
       return next(new AppError("Not authorized, please log in", 401));
     }
 
