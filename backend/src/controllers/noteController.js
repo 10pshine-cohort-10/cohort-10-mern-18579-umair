@@ -20,7 +20,7 @@ const createNote = async (req, res, next) => {
 };
 
 /**
- * returns all notes of the logged-in user
+ * returns the logged-in user's notes, with optional search and date filters
  * @param {import("../types").AuthRequest} req
  * @param {import("express").Response} res
  * @param {import("express").NextFunction} next
@@ -28,7 +28,8 @@ const createNote = async (req, res, next) => {
  */
 const getNotes = async (req, res, next) => {
   try {
-    const notes = await noteService.getNotes(req.userId);
+    const { search, from, to } = req.query;
+    const notes = await noteService.getNotes(req.userId, { search, from, to });
 
     res.status(200).json({ notes });
   } catch (error) {
