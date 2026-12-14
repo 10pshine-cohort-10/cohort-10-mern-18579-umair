@@ -8,6 +8,7 @@ const {
   deleteNote,
 } = require("../controllers/noteController");
 
+/** @type {import("express").Router} */
 const router = express.Router();
 
 router.use(protect);
