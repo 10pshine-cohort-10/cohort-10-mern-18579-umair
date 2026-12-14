@@ -8,6 +8,7 @@ const { searchFilter, dateFilter } = require("../utils/noteFilters");
  * finds a note that belongs to the user
  * @param {string} userId
  * @param {string} noteId
+ * @returns {Promise<import("../types").NoteDoc>}
  */
 const findUserNote = async (userId, noteId) => {
   if (!mongoose.isValidObjectId(noteId)) {
@@ -27,6 +28,7 @@ const findUserNote = async (userId, noteId) => {
  * creates a new note for the user
  * @param {string} userId
  * @param {{ title?: string, content?: string }} data
+ * @returns {Promise<import("../types").NoteDoc>}
  */
 const createNote = async (userId, { title, content }) => {
   return Note.create({
@@ -40,6 +42,7 @@ const createNote = async (userId, { title, content }) => {
  * gets the user's notes, latest first, with optional search and date filters
  * @param {string} userId
  * @param {{ search?: unknown, from?: unknown, to?: unknown }} [filters]
+ * @returns {Promise<import("../types").NoteDoc[]>}
  */
 const getNotes = async (userId, { search, from, to } = {}) => {
   const query = {
@@ -55,6 +58,7 @@ const getNotes = async (userId, { search, from, to } = {}) => {
  * gets one note of the user
  * @param {string} userId
  * @param {string} noteId
+ * @returns {Promise<import("../types").NoteDoc>}
  */
 const getNoteById = async (userId, noteId) => {
   return findUserNote(userId, noteId);
@@ -65,6 +69,7 @@ const getNoteById = async (userId, noteId) => {
  * @param {string} userId
  * @param {string} noteId
  * @param {{ title?: string, content?: string }} data
+ * @returns {Promise<import("../types").NoteDoc>}
  */
 const updateNote = async (userId, noteId, { title, content }) => {
   if (title === undefined && content === undefined) {
@@ -87,6 +92,7 @@ const updateNote = async (userId, noteId, { title, content }) => {
  * deletes a note of the user
  * @param {string} userId
  * @param {string} noteId
+ * @returns {Promise<void>}
  */
 const deleteNote = async (userId, noteId) => {
   const note = await findUserNote(userId, noteId);
