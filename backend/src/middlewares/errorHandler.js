@@ -2,13 +2,18 @@ const logger = require("../utils/logger");
 
 /**
  * turns an error into a status code and a safe message
- * @param {Error & { statusCode?: number, errors?: Record<string, { message: string }> }} err
+ * @param {Error & { statusCode?: number, errors?: Record<string, { name: string, message: string }> }} err
  * @returns {{ statusCode: number, message: string }}
  */
 const getErrorDetails = (err) => {
   if (err.name === "ValidationError") {
     const firstError = Object.values(err.errors || {})[0];
-    return { statusCode: 400, message: firstError?.message || "Invalid data" };
+
+    if (!firstError || firstError.name === "CastError") {
+      return { statusCode: 400, message: "Invalid data" };
+    }
+
+    return { statusCode: 400, message: firstError.message };
   }
 
   if (err.name === "CastError") {
