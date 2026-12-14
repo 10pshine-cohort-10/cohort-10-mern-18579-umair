@@ -3,4 +3,9 @@
  * @typedef {import("express").Request & { userId?: string }} AuthRequest
  */
 
+/**
+ * a saved note from the database
+ * @typedef {import("mongoose").HydratedDocument<{ title: string, content: string, owner: import("mongoose").Types.ObjectId }>} NoteDoc
+ */
+
 module.exports = {};
