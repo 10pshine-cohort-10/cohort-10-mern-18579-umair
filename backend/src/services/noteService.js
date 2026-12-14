@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 const Note = require("../models/Note");
 const AppError = require("../utils/AppError");
 const sanitizeContent = require("../utils/sanitizeContent");
+const { searchFilter, dateFilter } = require("../utils/noteFilters");
 
 /**
  * finds a note that belongs to the user
@@ -36,11 +37,18 @@ const createNote = async (userId, { title, content }) => {
 };
 
 /**
- * gets all notes of the user, latest first
+ * gets the user's notes, latest first, with optional search and date filters
  * @param {string} userId
+ * @param {{ search?: unknown, from?: unknown, to?: unknown }} [filters]
  */
-const getNotes = async (userId) => {
-  return Note.find({ owner: userId }).sort({ updatedAt: -1 });
+const getNotes = async (userId, { search, from, to } = {}) => {
+  const query = {
+    owner: userId,
+    ...searchFilter(search),
+    ...dateFilter(from, to),
+  };
+
+  return Note.find(query).sort({ updatedAt: -1 });
 };
 
 /**
