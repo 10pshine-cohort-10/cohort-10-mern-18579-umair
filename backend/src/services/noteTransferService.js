@@ -42,7 +42,13 @@ const importNotes = async (userId, notes) => {
     }
 
     const title = note.title.trim();
-    const content = sanitizeContent(note.content ?? "");
+    const rawContent = note.content ?? "";
+
+    if (typeof rawContent !== "string") {
+      throw new AppError(`Note ${index + 1}: Content must be text`, 400);
+    }
+
+    const content = sanitizeContent(rawContent);
 
     if (title.length > 200) {
       throw new AppError(
