@@ -36,7 +36,7 @@ const errorHandler = (err, req, res, _next) => {
   if (statusCode >= 500) {
     logger.error(err, "unexpected error");
   } else {
-    logger.warn({ statusCode, path: req.originalUrl }, message);
+    logger.warn({ statusCode, path: req.originalUrl.split("?")[0] }, message);
   }
   res.status(statusCode).json({ message });
 };
