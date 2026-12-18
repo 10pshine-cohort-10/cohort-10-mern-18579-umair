@@ -6,7 +6,7 @@ const AppError = require("../utils/AppError");
  * @param {import("express").NextFunction} next
  */
 const notFound = (req, _res, next) => {
-  next(new AppError(`Route not found: ${req.originalUrl}`, 404));
+  next(new AppError(`Route not found: ${req.originalUrl.split("?")[0]}`, 404));
 };
 
 module.exports = notFound;
