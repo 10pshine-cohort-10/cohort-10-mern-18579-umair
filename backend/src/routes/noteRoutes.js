@@ -15,11 +15,12 @@ const {
 
 /**
  * Max JSON body size for import. Enough for 100 full-size notes
- * (200 + 20000 characters each) as written by our export and JSON.stringify,
- * which keep Urdu and other letters as UTF-8 instead of \u escapes.
- * Kept at 5mb on purpose, so one request cannot use too much memory.
+ * (200 + 20000 characters each), even when every letter takes 3 bytes
+ * in UTF-8 (for example Chinese). Our export and JSON.stringify keep
+ * letters as UTF-8 instead of \u escapes.
+ * Kept at 7mb on purpose, so one request cannot use too much memory.
  */
-const IMPORT_BODY_LIMIT = "5mb";
+const IMPORT_BODY_LIMIT = "7mb";
 
 /** @type {import("express").Router} */
 const router = express.Router();
