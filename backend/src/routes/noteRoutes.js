@@ -15,7 +15,9 @@ const {
 
 /**
  * Max JSON body size for import. Enough for 100 full-size notes
- * (200 + 20000 characters each), including Urdu text and JSON escaping.
+ * (200 + 20000 characters each) as written by our export and JSON.stringify,
+ * which keep Urdu and other letters as UTF-8 instead of \u escapes.
+ * Kept at 5mb on purpose, so one request cannot use too much memory.
  */
 const IMPORT_BODY_LIMIT = "5mb";
 
