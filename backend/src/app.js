@@ -1,10 +1,14 @@
 const express = require("express");
 const helmet = require("helmet");
+const cors = require("cors");
 const requestLogger = require("./middlewares/requestLogger");
 const notFound = require("./middlewares/notFound");
 const errorHandler = require("./middlewares/errorHandler");
 const authRoutes = require("./routes/authRoutes");
 const noteRoutes = require("./routes/noteRoutes");
+
+/** Frontend address that is allowed to call the API (CORS). */
+const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:5173";
 
 /** The import route parses its own JSON body with a larger limit (see noteRoutes). */
 const IMPORT_PATH = "/api/notes/import";
@@ -15,6 +19,7 @@ const jsonParser = express.json();
 const app = express();
 
 app.use(helmet());
+app.use(cors({ origin: CLIENT_URL }));
 app.use(requestLogger);
 
 /**
