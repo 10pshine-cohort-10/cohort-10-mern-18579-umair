@@ -6,12 +6,32 @@ const errorHandler = require("./middlewares/errorHandler");
 const authRoutes = require("./routes/authRoutes");
 const noteRoutes = require("./routes/noteRoutes");
 
+/** The import route parses its own JSON body with a larger limit (see noteRoutes). */
+const IMPORT_PATH = "/api/notes/import";
+
+/** Default JSON parser for all other routes (Express default limit: 100kb). */
+const jsonParser = express.json();
 
 const app = express();
 
 app.use(helmet());
 app.use(requestLogger);
-app.use(express.json());
+
+/**
+ * Parses JSON bodies with the default parser, except on the import route.
+ * @param {import("express").Request} req
+ * @param {import("express").Response} res
+ * @param {import("express").NextFunction} next
+ * @returns {void}
+ */
+const parseJsonExceptImport = (req, res, next) => {
+  if (req.path === IMPORT_PATH) {
+    return next();
+  }
+  return jsonParser(req, res, next);
+};
+
+app.use(parseJsonExceptImport);
 
 /**
  * health check route
@@ -21,7 +41,6 @@ app.use(express.json());
 app.get("/api/health", (req, res) => {
   res.status(200).json({ status: "ok" });
 });
-
 
 app.use("/api/auth", authRoutes);
 app.use("/api/notes", noteRoutes);
