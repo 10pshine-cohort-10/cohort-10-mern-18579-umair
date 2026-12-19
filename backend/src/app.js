@@ -25,7 +25,11 @@ app.use(requestLogger);
  * @returns {void}
  */
 const parseJsonExceptImport = (req, res, next) => {
-  if (req.path === IMPORT_PATH) {
+  // Express route matching ignores case and allows one trailing slash,
+  // so the path is compared the same way.
+  const path = req.path.toLowerCase().replace(/\/$/, "");
+
+  if (path === IMPORT_PATH) {
     return next();
   }
   return jsonParser(req, res, next);
