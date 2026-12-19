@@ -15,6 +15,10 @@
   --color-danger-border: #f1c9c4;
   --color-soon-bg: #fdf1d6;
   --color-soon-text: #7a5a12;
+  --color-on-ink: #ffffff;
+  --color-on-ink-muted: #c4c9d6;
+  --color-on-ink-faint: #8f96a8;
+  --color-input-border: #d6d1c6;
 
   /* Font */
   --font-main: "Manrope", system-ui, sans-serif;
