@@ -22,8 +22,13 @@ function AuthProvider({ children }) {
       try {
         const savedUser = await authApi.getMe();
         setUser(savedUser);
-      } catch {
-        removeToken();
+      } catch (error) {
+        // Remove the token only when the backend says it is not valid.
+        // If the server is down, keep it so the next reload can try again.
+        const status = error.response?.status;
+        if (status === 401 || status === 404) {
+          removeToken();
+        }
       } finally {
         setIsLoading(false);
       }
