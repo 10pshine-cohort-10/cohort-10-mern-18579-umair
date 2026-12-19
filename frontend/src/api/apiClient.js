@@ -1,0 +1,22 @@
+import axios from "axios";
+import { getToken } from "./tokenStorage.js";
+
+/**
+ * Axios instance for all backend requests.
+ * The base URL comes from VITE_API_URL, or uses the local backend.
+ * @type {import("axios").AxiosInstance}
+ */
+const apiClient = axios.create({
+  baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api",
+});
+
+// Add the token to every request, if the user is logged in.
+apiClient.interceptors.request.use((config) => {
+  const token = getToken();
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+export default apiClient;
