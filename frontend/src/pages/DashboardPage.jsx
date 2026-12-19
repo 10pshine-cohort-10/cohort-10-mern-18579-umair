@@ -1,6 +1,6 @@
 /**
  * Dashboard page. It will show the user's notes.
- * @returns {JSX.Element} The dashboard page.
+ * @returns {import("react").JSX.Element} The dashboard page.
  */
 function DashboardPage() {
   return <h1>Dashboard</h1>;
