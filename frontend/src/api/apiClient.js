@@ -1,7 +1,5 @@
 import axios from "axios";
-
-/** Key used to save the login token in the browser. */
-export const TOKEN_KEY = "noterite_token";
+import { getToken } from "./tokenStorage.js";
 
 /**
  * Axios instance for all backend requests.
@@ -14,7 +12,7 @@ const apiClient = axios.create({
 
 // Add the token to every request, if the user is logged in.
 apiClient.interceptors.request.use((config) => {
-  const token = localStorage.getItem(TOKEN_KEY);
+  const token = getToken();
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }

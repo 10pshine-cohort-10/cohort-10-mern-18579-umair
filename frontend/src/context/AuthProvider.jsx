@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import AuthContext from "./authContext.js";
 import * as authApi from "../api/authApi.js";
-import { TOKEN_KEY } from "../api/apiClient.js";
+import { getToken, removeToken, saveToken } from "../api/tokenStorage.js";
 
 /**
  * Keeps the logged-in user for the whole app.
@@ -11,9 +11,7 @@ import { TOKEN_KEY } from "../api/apiClient.js";
  */
 function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [isLoading, setIsLoading] = useState(
-    Boolean(localStorage.getItem(TOKEN_KEY)),
-  );
+  const [isLoading, setIsLoading] = useState(Boolean(getToken()));
 
   useEffect(() => {
     /**
@@ -25,13 +23,13 @@ function AuthProvider({ children }) {
         const savedUser = await authApi.getMe();
         setUser(savedUser);
       } catch {
-        localStorage.removeItem(TOKEN_KEY);
+        removeToken();
       } finally {
         setIsLoading(false);
       }
     };
 
-    if (localStorage.getItem(TOKEN_KEY)) {
+    if (getToken()) {
       loadUser();
     }
   }, []);
@@ -42,7 +40,7 @@ function AuthProvider({ children }) {
    * @returns {void}
    */
   const saveSession = (result) => {
-    localStorage.setItem(TOKEN_KEY, result.token);
+    saveToken(result.token);
     setUser(result.user);
   };
 
@@ -79,7 +77,7 @@ function AuthProvider({ children }) {
     } catch {
       // The token is removed below anyway, so a failed request is not a problem.
     }
-    localStorage.removeItem(TOKEN_KEY);
+    removeToken();
     setUser(null);
   };
 
