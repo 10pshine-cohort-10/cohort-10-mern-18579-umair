@@ -1,0 +1,46 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--control-height);
+  height: var(--control-height);
+  padding: 0 var(--space-2);
+  border: none;
+  border-radius: var(--radius-control);
+  font-weight: 700;
+  color: var(--color-text);
+  background: transparent;
+  cursor: pointer;
+}
+
+.button:hover {
+  background-color: var(--color-bg);
+}
+
+/* The format is on where the cursor is (for example, bold text). */
+.active,
+.active:hover {
+  color: var(--color-on-ink);
+  background-color: var(--color-ink);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.divider {
+  width: 1px;
+  height: 24px;
+  margin: 0 var(--space-1);
+  background-color: var(--color-border);
+}
