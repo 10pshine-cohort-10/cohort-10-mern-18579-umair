@@ -66,6 +66,7 @@ function SignupPage() {
         <FormField
           id="name"
           label="Full name"
+          required
           type="text"
           autoComplete="name"
           value={name}
@@ -74,6 +75,7 @@ function SignupPage() {
         <FormField
           id="email"
           label="Email"
+          required
           type="email"
           autoComplete="email"
           value={email}
@@ -82,6 +84,7 @@ function SignupPage() {
         <FormField
           id="password"
           label="Password"
+          required
           type="password"
           autoComplete="new-password"
           value={password}
@@ -93,6 +96,7 @@ function SignupPage() {
         <FormField
           id="confirmPassword"
           label="Confirm password"
+          required
           type="password"
           autoComplete="new-password"
           value={confirmPassword}
