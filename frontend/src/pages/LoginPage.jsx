@@ -6,6 +6,9 @@ import useAuth from "../context/useAuth.js";
 import getErrorMessage from "../utils/getErrorMessage.js";
 import styles from "./AuthForm.module.css";
 
+/** Error messages for each field. An empty string means no error. */
+const NO_ERRORS = { email: "", password: "" };
+
 /**
  * Log in page. Sends the email and password to the backend and
  * opens the dashboard when the login works. After a new signup it
@@ -20,6 +23,7 @@ function LoginPage() {
   const accountCreated = location.state?.accountCreated === true;
   const [email, setEmail] = useState(location.state?.email ?? "");
   const [password, setPassword] = useState("");
+  const [fieldErrors, setFieldErrors] = useState(NO_ERRORS);
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -29,19 +33,42 @@ function LoginPage() {
   }
 
   /**
-   * Logs in with the form values. Shows the backend error if it fails.
+   * Clears the error of one field and the general error,
+   * because the user is changing the form.
+   * @param {"email" | "password"} field
+   * @returns {void}
+   */
+  const clearErrors = (field) => {
+    setFieldErrors((current) => ({ ...current, [field]: "" }));
+    setError("");
+  };
+
+  /**
+   * Checks the form, then logs in. Shows the backend error if it fails.
    * @param {import("react").FormEvent<HTMLFormElement>} event
    * @returns {Promise<void>}
    */
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
+
+    const errors = {
+      email: email.trim() ? "" : "Email is required",
+      password: password ? "" : "Password is required",
+    };
+    setFieldErrors(errors);
+    if (errors.email || errors.password) {
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
       await login(email.trim(), password);
       navigate("/", { replace: true });
     } catch (err) {
+      // "Invalid email or password" does not say which one is wrong,
+      // so it is shown under the form, not under one field.
       setError(getErrorMessage(err));
       setIsSubmitting(false);
     }
@@ -68,7 +95,11 @@ function LoginPage() {
           type="email"
           autoComplete="email"
           value={email}
-          onChange={(event) => setEmail(event.target.value)}
+          error={fieldErrors.email}
+          onChange={(event) => {
+            setEmail(event.target.value);
+            clearErrors("email");
+          }}
         />
         <FormField
           id="password"
@@ -77,7 +108,11 @@ function LoginPage() {
           type="password"
           autoComplete="current-password"
           value={password}
-          onChange={(event) => setPassword(event.target.value)}
+          error={fieldErrors.password}
+          onChange={(event) => {
+            setPassword(event.target.value);
+            clearErrors("password");
+          }}
         />
 
         {error && (
