@@ -16,7 +16,7 @@ const NO_ERRORS = { name: "", email: "", password: "", confirmPassword: "" };
  */
 const getFieldForMessage = (message) => {
   if (message.startsWith("Name must")) return "name";
-  if (message.startsWith("Email is already")) return "email";
+  if (message.startsWith("Email")) return "email";
   if (message.startsWith("Password must")) return "password";
   return "";
 };
