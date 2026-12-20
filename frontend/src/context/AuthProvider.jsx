@@ -60,13 +60,26 @@ function AuthProvider({ children }) {
   };
 
   /**
+   * Stops an old login or signup from replacing a newer session.
+   * @param {number} startedSession The session number when the request started.
+   * @returns {void}
+   */
+  const checkStillCurrent = (startedSession) => {
+    if (sessionRef.current !== startedSession) {
+      throw new Error("A newer session started. Please try again.");
+    }
+  };
+
+  /**
    * Logs in and saves the session.
    * @param {string} email
    * @param {string} password
    * @returns {Promise<void>}
    */
   const login = async (email, password) => {
+    const startedSession = sessionRef.current;
     const result = await authApi.login({ email, password });
+    checkStillCurrent(startedSession);
     saveSession(result);
   };
 
@@ -78,22 +91,30 @@ function AuthProvider({ children }) {
    * @returns {Promise<void>}
    */
   const signup = async (name, email, password) => {
+    const startedSession = sessionRef.current;
     const result = await authApi.signup({ name, email, password });
+    checkStillCurrent(startedSession);
     saveSession(result);
   };
 
   /**
-   * Logs out. The token is removed even if the request fails.
+   * Logs out. The token is removed even if the request fails,
+   * but only if another tab did not log in while we waited.
    * @returns {Promise<void>}
    */
   const logout = async () => {
     sessionRef.current += 1;
+    // Remember which token this logout is for.
+    const loggedOutToken = getToken();
     try {
       await authApi.logout();
     } catch {
       // The token is removed below anyway, so a failed request is not a problem.
     }
-    removeToken();
+    // If another tab saved a new token meanwhile, keep it.
+    if (getToken() === loggedOutToken) {
+      removeToken();
+    }
     setUser(null);
   };
 
