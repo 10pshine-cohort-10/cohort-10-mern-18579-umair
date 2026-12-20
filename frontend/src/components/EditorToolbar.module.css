@@ -33,6 +33,14 @@
   background-color: var(--color-ink);
 }
 
+/* Undo or Redo when there is nothing to undo or redo. */
+.button:disabled,
+.button:disabled:hover {
+  opacity: 0.4;
+  background: transparent;
+  cursor: not-allowed;
+}
+
 .button:focus-visible {
   outline: 2px solid var(--color-ink);
   outline-offset: 2px;
