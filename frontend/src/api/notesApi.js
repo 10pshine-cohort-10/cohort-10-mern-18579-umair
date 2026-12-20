@@ -25,7 +25,12 @@ import apiClient from "./apiClient.js";
  * @returns {Promise<Note[]>} The notes.
  */
 export const getNotes = async (filters = {}) => {
-  const response = await apiClient.get("/notes", { params: filters });
+  // Keep only filters that have a value.
+  // The backend rejects an empty date like "from=".
+  const params = Object.fromEntries(
+    Object.entries(filters).filter(([, value]) => value),
+  );
+  const response = await apiClient.get("/notes", { params });
   return response.data.notes;
 };
 
