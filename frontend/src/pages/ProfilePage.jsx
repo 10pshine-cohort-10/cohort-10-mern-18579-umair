@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+import { getNotes } from "../api/notesApi.js";
 import useAuth from "../context/useAuth.js";
 import styles from "./ProfilePage.module.css";
 
@@ -7,6 +9,46 @@ import styles from "./ProfilePage.module.css";
  */
 function ProfilePage() {
   const { user } = useAuth();
+  const [notesCount, setNotesCount] = useState(
+    /** @type {number | null} */ (null),
+  );
+  const [hasCountError, setHasCountError] = useState(false);
+
+  // Load the notes once to show how many the user has.
+  useEffect(() => {
+    // isCurrent stops an old request from changing the page after it closes.
+    let isCurrent = true;
+
+    /**
+     * Gets the notes and saves their count.
+     * @returns {Promise<void>}
+     */
+    const loadCount = async () => {
+      try {
+        const notes = await getNotes();
+        if (isCurrent) {
+          setNotesCount(notes.length);
+        }
+      } catch {
+        if (isCurrent) {
+          setHasCountError(true);
+        }
+      }
+    };
+
+    loadCount();
+
+    return () => {
+      isCurrent = false;
+    };
+  }, []);
+
+  let countText = "Loading...";
+  if (hasCountError) {
+    countText = "Could not load";
+  } else if (notesCount !== null) {
+    countText = String(notesCount);
+  }
 
   return (
     <section className={styles.page}>
@@ -21,6 +63,13 @@ function ProfilePage() {
           <p className={styles.name}>{user.name}</p>
           <p className={styles.email}>{user.email}</p>
         </div>
+      </div>
+
+      <div className={styles.stat}>
+        <p className={styles.statLabel}>Notes</p>
+        <p className={styles.statValue} aria-live="polite">
+          {countText}
+        </p>
       </div>
     </section>
   );
