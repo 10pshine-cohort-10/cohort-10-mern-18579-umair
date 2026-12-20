@@ -30,8 +30,23 @@
 }
 
 .error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
   margin: 0;
   font-size: 13px;
   font-weight: 600;
+  color: var(--color-danger);
+}
+
+/* Smaller icon next to the error text. */
+.error svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+}
+
+.required {
   color: var(--color-danger);
 }
