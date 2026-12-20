@@ -100,6 +100,9 @@ function AuthProvider({ children }) {
    * @returns {Promise<void>}
    */
   const login = async (email, password) => {
+    // Start a new session number now, so a GET /auth/me that is still
+    // running from page load cannot show the old account during login.
+    sessionRef.current += 1;
     const startedSession = sessionRef.current;
     const result = await authApi.login({ email, password });
     checkStillCurrent(startedSession);
@@ -125,6 +128,7 @@ function AuthProvider({ children }) {
    */
   const logout = async () => {
     sessionRef.current += 1;
+    const startedSession = sessionRef.current;
     // Remember which token this logout is for.
     const loggedOutToken = getToken();
     try {
@@ -132,6 +136,9 @@ function AuthProvider({ children }) {
     } catch {
       // The token is removed below anyway, so a failed request is not a problem.
     }
+    // A newer login or logout started while we waited. It owns the
+    // token and the user now, so this old logout changes nothing.
+    if (sessionRef.current !== startedSession) return;
     // If another tab saved a new token meanwhile, keep it.
     if (getToken() === loggedOutToken) {
       removeToken();
