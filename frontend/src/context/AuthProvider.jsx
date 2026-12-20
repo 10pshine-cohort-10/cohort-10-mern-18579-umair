@@ -12,7 +12,7 @@ import { getToken, removeToken, saveToken } from "../api/tokenStorage.js";
 function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [isLoading, setIsLoading] = useState(Boolean(getToken()));
-  // Goes up on every login, signup and logout, so an older
+  // Goes up on every login and logout, so an older
   // GET /auth/me result can tell that a newer session started.
   const sessionRef = useRef(0);
 
@@ -26,7 +26,7 @@ function AuthProvider({ children }) {
 
       try {
         const savedUser = await authApi.getMe();
-        // A login, signup or logout happened while waiting. Ignore this old result.
+        // A login or logout happened while waiting. Ignore this old result.
         if (sessionRef.current !== startedSession) return;
         setUser(savedUser);
       } catch (error) {
@@ -48,7 +48,7 @@ function AuthProvider({ children }) {
   }, []);
 
   /**
-   * Saves the token and the user after login or signup.
+   * Saves the token and the user after login.
    * @param {{ user: import("../api/authApi.js").User, token: string }} result
    * @returns {void}
    */
@@ -60,7 +60,7 @@ function AuthProvider({ children }) {
   };
 
   /**
-   * Stops an old login or signup from replacing a newer session.
+   * Stops an old login from replacing a newer session.
    * @param {number} startedSession The session number when the request started.
    * @returns {void}
    */
@@ -84,17 +84,15 @@ function AuthProvider({ children }) {
   };
 
   /**
-   * Creates an account and saves the session.
+   * Creates an account. The user then logs in on the log in page,
+   * so the token in the signup answer is not saved.
    * @param {string} name
    * @param {string} email
    * @param {string} password
    * @returns {Promise<void>}
    */
   const signup = async (name, email, password) => {
-    const startedSession = sessionRef.current;
-    const result = await authApi.signup({ name, email, password });
-    checkStillCurrent(startedSession);
-    saveSession(result);
+    await authApi.signup({ name, email, password });
   };
 
   /**

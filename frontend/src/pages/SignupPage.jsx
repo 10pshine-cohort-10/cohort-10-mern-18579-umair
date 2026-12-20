@@ -7,8 +7,8 @@ import getErrorMessage from "../utils/getErrorMessage.js";
 import styles from "./AuthForm.module.css";
 
 /**
- * Sign up page. Creates a new account and opens the dashboard
- * when the signup works.
+ * Sign up page. Creates a new account and opens the log in page
+ * with a success message when the signup works.
  * @returns {import("react").JSX.Element} The sign up page.
  */
 function SignupPage() {
@@ -48,7 +48,11 @@ function SignupPage() {
 
     try {
       await signup(name.trim(), email.trim(), password);
-      navigate("/", { replace: true });
+      // Open the log in page with a success message and the email filled in.
+      navigate("/login", {
+        replace: true,
+        state: { accountCreated: true, email: email.trim() },
+      });
     } catch (err) {
       setError(getErrorMessage(err));
       setIsSubmitting(false);

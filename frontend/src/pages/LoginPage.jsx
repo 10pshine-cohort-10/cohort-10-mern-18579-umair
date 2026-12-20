@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router";
+import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import AuthLayout from "../components/AuthLayout.jsx";
 import FormField from "../components/FormField.jsx";
 import useAuth from "../context/useAuth.js";
@@ -8,13 +8,17 @@ import styles from "./AuthForm.module.css";
 
 /**
  * Log in page. Sends the email and password to the backend and
- * opens the dashboard when the login works.
+ * opens the dashboard when the login works. After a new signup it
+ * shows a success message and fills in the email.
  * @returns {import("react").JSX.Element} The log in page.
  */
 function LoginPage() {
   const { user, login } = useAuth();
   const navigate = useNavigate();
-  const [email, setEmail] = useState("");
+  const location = useLocation();
+  // Sent by the sign up page after a new account is created.
+  const accountCreated = location.state?.accountCreated === true;
+  const [email, setEmail] = useState(location.state?.email ?? "");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -50,6 +54,12 @@ function LoginPage() {
           <h1 className={styles.title}>Welcome back</h1>
           <p className={styles.subtitle}>Log in to continue to your notes.</p>
         </div>
+
+        {accountCreated && !error && (
+          <p className={styles.formSuccess} role="status">
+            Account created. Please log in.
+          </p>
+        )}
 
         <FormField
           id="email"
