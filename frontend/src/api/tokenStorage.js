@@ -1,5 +1,5 @@
 /** Key used to save the login token in the browser. */
-const TOKEN_KEY = "noterite_token";
+export const TOKEN_KEY = "noterite_token";
 
 /** Backup copy of the token, used when the browser blocks localStorage. */
 let memoryToken = null;
@@ -23,7 +23,7 @@ export const getToken = () => {
 };
 
 /**
- * Saves the token after login or signup.
+ * Saves the token after login.
  * @param {string} token
  * @returns {void}
  */

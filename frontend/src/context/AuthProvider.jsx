@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import AuthContext from "./authContext.js";
 import * as authApi from "../api/authApi.js";
-import { getToken, removeToken, saveToken } from "../api/tokenStorage.js";
+import {
+  TOKEN_KEY,
+  getToken,
+  removeToken,
+  saveToken,
+} from "../api/tokenStorage.js";
 
 /**
  * Keeps the logged-in user for the whole app.
@@ -45,6 +50,24 @@ function AuthProvider({ children }) {
     if (getToken()) {
       loadUser();
     }
+  }, []);
+
+  useEffect(() => {
+    /**
+     * Reloads the page when another tab logs in or out,
+     * so this tab shows the same account as the saved token.
+     * @param {StorageEvent} event
+     * @returns {void}
+     */
+    const handleStorageChange = (event) => {
+      if (event.key === TOKEN_KEY) {
+        window.location.reload();
+      }
+    };
+
+    // The "storage" event fires only for changes made in other tabs.
+    window.addEventListener("storage", handleStorageChange);
+    return () => window.removeEventListener("storage", handleStorageChange);
   }, []);
 
   /**
