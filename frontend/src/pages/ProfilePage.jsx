@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getNotes } from "../api/notesApi.js";
+import { LogoutIcon } from "../components/icons.jsx";
 import useAuth from "../context/useAuth.js";
 import styles from "./ProfilePage.module.css";
 
@@ -8,7 +9,8 @@ import styles from "./ProfilePage.module.css";
  * @returns {import("react").JSX.Element} The profile page.
  */
 function ProfilePage() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [notesCount, setNotesCount] = useState(
     /** @type {number | null} */ (null),
   );
@@ -50,6 +52,16 @@ function ProfilePage() {
     countText = String(notesCount);
   }
 
+  /**
+   * Logs out. logout() never throws: it clears the user,
+   * and ProtectedRoute then sends the user to the log in page.
+   * @returns {Promise<void>}
+   */
+  const handleLogout = async () => {
+    setIsLoggingOut(true);
+    await logout();
+  };
+
   return (
     <section className={styles.page}>
       <h1 className={styles.title}>Profile</h1>
@@ -71,6 +83,16 @@ function ProfilePage() {
           {countText}
         </p>
       </div>
+
+      <button
+        type="button"
+        className={styles.logout}
+        onClick={handleLogout}
+        disabled={isLoggingOut}
+      >
+        <LogoutIcon />
+        {isLoggingOut ? "Logging out..." : "Log out"}
+      </button>
     </section>
   );
 }
