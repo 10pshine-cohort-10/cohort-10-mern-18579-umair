@@ -54,6 +54,7 @@ function LoginPage() {
         <FormField
           id="email"
           label="Email"
+          required
           type="email"
           autoComplete="email"
           value={email}
@@ -62,6 +63,7 @@ function LoginPage() {
         <FormField
           id="password"
           label="Password"
+          required
           type="password"
           autoComplete="current-password"
           value={password}
