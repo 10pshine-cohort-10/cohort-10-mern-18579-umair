@@ -19,10 +19,6 @@
   gap: var(--space-4);
 }
 
-.message {
-  color: var(--color-muted);
-}
-
 .error {
   display: flex;
   flex-wrap: wrap;
