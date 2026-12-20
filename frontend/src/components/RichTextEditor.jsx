@@ -1,5 +1,6 @@
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
+import Highlight from "@tiptap/extension-highlight";
 import EditorToolbar from "./EditorToolbar.jsx";
 import styles from "./RichTextEditor.module.css";
 
@@ -20,6 +21,8 @@ function RichTextEditor({ content, onChange, label = "Note content" }) {
         // or create new ones while typing, because there is no link menu yet.
         link: { openOnClick: false, autolink: false, linkOnPaste: false },
       }),
+      // Keeps highlighted text (<mark>), which the backend also allows.
+      Highlight,
     ],
     content,
     editorProps: {

@@ -64,6 +64,14 @@
   color: var(--color-muted);
 }
 
+/* Highlighted text: soft saffron, like a marker. */
+.content mark {
+  padding: 0 2px;
+  border-radius: 3px;
+  color: inherit;
+  background-color: var(--color-soon-bg);
+}
+
 .content hr {
   margin: var(--space-4) 0;
   border: none;
