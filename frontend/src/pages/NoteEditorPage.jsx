@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import DOMPurify from "dompurify";
 import RichTextEditor from "../components/RichTextEditor.jsx";
@@ -26,6 +26,16 @@ function NoteEditorPage() {
   const [saveError, setSaveError] = useState("");
   const [isLoading, setIsLoading] = useState(isEditing);
   const [isSaving, setIsSaving] = useState(false);
+  // False after this page closes, so a slow save does not move
+  // the user away from a page they opened later.
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     // A new note has nothing to load.
@@ -85,8 +95,9 @@ function NoteEditorPage() {
       } else {
         await createNote(data);
       }
-      navigate("/");
+      if (isMountedRef.current) navigate("/");
     } catch (error) {
+      if (!isMountedRef.current) return;
       const message = getErrorMessage(error);
       // Title errors from the backend show under the title.
       if (message.startsWith("Title")) {
