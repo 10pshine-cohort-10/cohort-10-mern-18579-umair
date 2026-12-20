@@ -10,8 +10,12 @@
   border-color: var(--color-ink);
 }
 
+/* The text scrolls inside the box, so a long note does not
+   push the page down. 320px leaves room for the bar, title and toolbar. */
 .content {
   min-height: 320px;
+  max-height: calc(100vh - 320px);
+  overflow-y: auto;
   padding: var(--space-5);
   font-size: 16px;
   line-height: 1.6;
