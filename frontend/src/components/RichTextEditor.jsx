@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Highlight from "@tiptap/extension-highlight";
@@ -5,13 +6,23 @@ import EditorToolbar from "./EditorToolbar.jsx";
 import styles from "./RichTextEditor.module.css";
 
 /**
- * Rich text editor for the note content, with a toolbar for bold and headings.
+ * Rich text editor for the note content, with a formatting toolbar.
  * The starting content is read only once, when the editor is created.
  * onChange should be a state setter (or another function that never changes).
- * @param {{ content: string, onChange: (html: string) => void, label?: string }} props
+ * @param {{
+ *   content: string,
+ *   onChange: (html: string) => void,
+ *   label?: string,
+ *   readOnly?: boolean,
+ * }} props
  * @returns {import("react").JSX.Element | null} The editor, or nothing while it starts.
  */
-function RichTextEditor({ content, onChange, label = "Note content" }) {
+function RichTextEditor({
+  content,
+  onChange,
+  label = "Note content",
+  readOnly = false,
+}) {
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
@@ -37,11 +48,17 @@ function RichTextEditor({ content, onChange, label = "Note content" }) {
     onUpdate: ({ editor: current }) => onChange(current.getHTML()),
   });
 
+  // While the note is saving, the text cannot be changed.
+  // "false" means this does not count as a change to the note.
+  useEffect(() => {
+    editor?.setEditable(!readOnly, false);
+  }, [editor, readOnly]);
+
   if (!editor) return null;
 
   return (
     <div className={styles.editor}>
-      <EditorToolbar editor={editor} />
+      <EditorToolbar editor={editor} disabled={readOnly} />
       <EditorContent editor={editor} />
     </div>
   );

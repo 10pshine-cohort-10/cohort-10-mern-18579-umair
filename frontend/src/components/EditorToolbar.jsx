@@ -58,10 +58,10 @@ function ToolbarButton({
 /**
  * Buttons above the note text: Undo, Redo, Bold, Italic, Underline,
  * Highlight, Heading 1 to 3, bullet list and numbered list.
- * @param {{ editor: import("@tiptap/react").Editor }} props
+ * @param {{ editor: import("@tiptap/react").Editor, disabled?: boolean }} props
  * @returns {import("react").JSX.Element} The toolbar.
  */
-function EditorToolbar({ editor }) {
+function EditorToolbar({ editor, disabled = false }) {
   // Re-renders the toolbar only when these values change,
   // so a button shows as "on" when the cursor is in that format.
   const {
@@ -92,8 +92,14 @@ function EditorToolbar({ editor }) {
     }),
   });
 
+  // A disabled <fieldset> turns off every button inside it at once.
   return (
-    <div className={styles.toolbar} role="toolbar" aria-label="Text formatting">
+    <fieldset
+      className={styles.toolbar}
+      role="toolbar"
+      aria-label="Text formatting"
+      disabled={disabled}
+    >
       <ToolbarButton
         label="Undo"
         title="Undo (Ctrl+Z)"
@@ -178,7 +184,7 @@ function EditorToolbar({ editor }) {
       >
         <OrderedListIcon />
       </ToolbarButton>
-    </div>
+    </fieldset>
   );
 }
 
