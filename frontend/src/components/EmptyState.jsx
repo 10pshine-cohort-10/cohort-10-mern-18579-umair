@@ -19,7 +19,7 @@ function EmptyState({ search }) {
   }
 
   return (
-    <div className={styles.box}>
+    <div className={styles.box} role="status">
       <h2 className={styles.title}>No notes yet</h2>
       <p className={styles.text}>Your notes will show here.</p>
       <Link to="/notes/new" className={styles.create}>
