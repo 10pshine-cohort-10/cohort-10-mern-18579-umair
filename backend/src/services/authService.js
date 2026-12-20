@@ -13,6 +13,9 @@ const MIN_NAME_LENGTH = 2;
 const MAX_NAME_LENGTH = 50;
 // \p{L} matches a letter in any language (English, Urdu, and others).
 const NAME_HAS_LETTER = /\p{L}/u;
+// Simple email check: text, then @, then a domain with a dot.
+// Example: name@example.com
+const EMAIL_RULE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
  * checks that a value is a non-empty string
@@ -98,6 +101,11 @@ const signup = async ({ name, email, password }) => {
   }
 
   const normalizedEmail = email.toLowerCase().trim();
+
+  if (!EMAIL_RULE.test(normalizedEmail)) {
+    throw new AppError("Email must be like name@example.com", 400);
+  }
+  
   const existingUser = await User.findOne({ email: normalizedEmail });
 
   if (existingUser) {
