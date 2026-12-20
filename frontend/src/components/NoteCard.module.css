@@ -67,6 +67,11 @@
   color: var(--color-muted);
 }
 
+.actions {
+  display: flex;
+  gap: var(--space-1);
+}
+
 .iconButton {
   display: flex;
   align-items: center;
@@ -74,12 +79,19 @@
   width: var(--control-height);
   height: var(--control-height);
   border-radius: var(--radius-control);
+  border: none;
   color: var(--color-muted);
+  background: transparent;
+  cursor: pointer;
 }
 
 .iconButton:hover {
   color: var(--color-text);
   background-color: var(--color-bg);
+}
+
+.deleteButton:hover {
+  color: var(--color-danger);
 }
 
 /* Navy outline, because saffron is hard to see on a white card. */
