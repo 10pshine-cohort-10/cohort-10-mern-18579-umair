@@ -1,0 +1,70 @@
+import apiClient from "./apiClient.js";
+
+/**
+ * A note as returned by the backend.
+ * @typedef {object} Note
+ * @property {string} _id
+ * @property {string} owner Id of the user who owns the note.
+ * @property {string} title
+ * @property {string} content HTML from the rich text editor.
+ * @property {string} createdAt
+ * @property {string} updatedAt
+ */
+
+/**
+ * Filters for the notes list. Empty values are not sent.
+ * @typedef {object} NoteFilters
+ * @property {string} [search] Words to find in the title or content.
+ * @property {string} [from] Start date, YYYY-MM-DD.
+ * @property {string} [to] End date, YYYY-MM-DD.
+ */
+
+/**
+ * Gets the logged-in user's notes.
+ * @param {NoteFilters} [filters]
+ * @returns {Promise<Note[]>} The notes.
+ */
+export const getNotes = async (filters = {}) => {
+  const response = await apiClient.get("/notes", { params: filters });
+  return response.data.notes;
+};
+
+/**
+ * Gets one note.
+ * @param {string} id
+ * @returns {Promise<Note>} The note.
+ */
+export const getNote = async (id) => {
+  const response = await apiClient.get(`/notes/${id}`);
+  return response.data.note;
+};
+
+/**
+ * Creates a new note.
+ * @param {{ title: string, content: string }} data
+ * @returns {Promise<Note>} The new note.
+ */
+export const createNote = async (data) => {
+  const response = await apiClient.post("/notes", data);
+  return response.data.note;
+};
+
+/**
+ * Updates a note.
+ * @param {string} id
+ * @param {{ title: string, content: string }} data
+ * @returns {Promise<Note>} The updated note.
+ */
+export const updateNote = async (id, data) => {
+  const response = await apiClient.put(`/notes/${id}`, data);
+  return response.data.note;
+};
+
+/**
+ * Deletes a note.
+ * @param {string} id
+ * @returns {Promise<void>}
+ */
+export const deleteNote = async (id) => {
+  await apiClient.delete(`/notes/${id}`);
+};
