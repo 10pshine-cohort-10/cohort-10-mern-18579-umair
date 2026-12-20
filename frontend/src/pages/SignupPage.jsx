@@ -134,6 +134,7 @@ function SignupPage() {
           id="name"
           label="Full name"
           required
+          readOnly={isSubmitting}
           type="text"
           autoComplete="name"
           value={name}
@@ -147,6 +148,7 @@ function SignupPage() {
           id="email"
           label="Email"
           required
+          readOnly={isSubmitting}
           type="email"
           autoComplete="email"
           value={email}
@@ -160,6 +162,7 @@ function SignupPage() {
           id="password"
           label="Password"
           required
+          readOnly={isSubmitting}
           type="password"
           autoComplete="new-password"
           value={password}
@@ -173,6 +176,7 @@ function SignupPage() {
           id="confirmPassword"
           label="Confirm password"
           required
+          readOnly={isSubmitting}
           type="password"
           autoComplete="new-password"
           value={confirmPassword}
