@@ -28,6 +28,17 @@
   font-weight: 600;
 }
 
+/* Success message, like "Account created". Saffron, because the theme has no green. */
+.formSuccess {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-soon-text);
+  background-color: var(--color-soon-bg);
+}
+
 .button {
   height: 48px;
   margin-top: var(--space-1);
