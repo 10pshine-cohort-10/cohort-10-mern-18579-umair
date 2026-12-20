@@ -16,8 +16,9 @@ function RichTextEditor({ content, onChange, label = "Note content" }) {
       StarterKit.configure({
         // The backend keeps only h1 to h3.
         heading: { levels: [1, 2, 3] },
-        // There is no menu to add or edit links yet, so links are off.
-        link: false,
+        // Keep links that are already in a note, but do not open them on click
+        // or create new ones while typing, because there is no link menu yet.
+        link: { openOnClick: false, autolink: false, linkOnPaste: false },
       }),
     ],
     content,
