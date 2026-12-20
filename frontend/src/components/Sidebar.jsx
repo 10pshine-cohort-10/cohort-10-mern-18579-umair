@@ -55,7 +55,7 @@ function Sidebar() {
 
       <div className={styles.userCard}>
         <span className={styles.avatar} aria-hidden="true">
-          {user.name.charAt(0).toUpperCase()}
+          {Array.from(user.name)[0].toUpperCase()}
         </span>
         <div className={styles.userInfo}>
           <p className={styles.userName}>{user.name}</p>
