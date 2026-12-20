@@ -158,7 +158,11 @@ function DashboardPage() {
 
       <header className={styles.header}>
         <h1 className={styles.heading}>All notes</h1>
-        {!isLoading && !error && <p className={styles.count}>{countText}</p>}
+        {/* Always on the page, so screen readers read the new count
+            after each search. A live region must exist before its text changes. */}
+        <p className={styles.count} role="status">
+          {!isLoading && !error ? countText : ""}
+        </p>
       </header>
 
       {isLoading && (
