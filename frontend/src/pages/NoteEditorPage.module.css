@@ -29,16 +29,37 @@
   text-decoration: none;
 }
 
+/* All notes and Cancel get a thin border, so they look like buttons. */
+.back,
+.cancel {
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
 .back:hover,
 .cancel:hover {
   color: var(--color-on-ink);
   background-color: var(--color-ink-2);
 }
 
+/* "All notes / New note" on the left side of the bar. */
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.separator {
+  color: var(--color-on-ink-muted);
+}
+
 .pageTitle {
   margin: 0;
-  font-size: 15px;
+  padding: 0 var(--space-2);
+  font-size: 16px;
   font-weight: 700;
+  color: var(--color-on-ink);
+  white-space: nowrap;
 }
 
 .actions {
@@ -156,6 +177,7 @@
     padding: var(--space-2) var(--space-3);
   }
 
+  .separator,
   .pageTitle {
     display: none;
   }

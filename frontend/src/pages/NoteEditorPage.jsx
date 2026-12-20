@@ -105,14 +105,19 @@ function NoteEditorPage() {
   return (
     <form className={styles.page} onSubmit={handleSubmit} noValidate>
       <header className={styles.topBar}>
-        <Link to="/" className={styles.back}>
-          <ArrowLeftIcon />
-          All notes
-        </Link>
-
-        <h1 className={styles.pageTitle}>
-          {isEditing ? "Edit note" : "New note"}
-        </h1>
+        {/* Shows where the user is: All notes / New note */}
+        <div className={styles.breadcrumb}>
+          <Link to="/" className={styles.back}>
+            <ArrowLeftIcon />
+            All notes
+          </Link>
+          <span className={styles.separator} aria-hidden="true">
+            /
+          </span>
+          <h1 className={styles.pageTitle}>
+            {isEditing ? "Edit note" : "New note"}
+          </h1>
+        </div>
 
         <div className={styles.actions}>
           <Link to="/" className={styles.cancel}>
