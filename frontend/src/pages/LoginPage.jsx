@@ -92,6 +92,7 @@ function LoginPage() {
           id="email"
           label="Email"
           required
+          readOnly={isSubmitting}
           type="email"
           autoComplete="email"
           value={email}
@@ -105,6 +106,7 @@ function LoginPage() {
           id="password"
           label="Password"
           required
+          readOnly={isSubmitting}
           type="password"
           autoComplete="current-password"
           value={password}
