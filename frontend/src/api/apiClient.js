@@ -1,5 +1,5 @@
 import axios from "axios";
-import { getToken } from "./tokenStorage.js";
+import { getToken, removeToken } from "./tokenStorage.js";
 
 /**
  * Axios instance for all backend requests.
@@ -18,5 +18,23 @@ apiClient.interceptors.request.use((config) => {
   }
   return config;
 });
+
+// If a request with a token gets 401, the token is not valid any more
+// (for example it expired). Remove it and open the log in page.
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const hadToken = Boolean(error.config?.headers?.Authorization);
+
+    if (error.response?.status === 401 && hadToken) {
+      removeToken();
+      if (window.location.pathname !== "/login") {
+        window.location.assign("/login");
+      }
+    }
+
+    return Promise.reject(error);
+  },
+);
 
 export default apiClient;
