@@ -6,6 +6,7 @@ import NoteEditorPage from "./pages/NoteEditorPage.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
+import AppLayout from "./components/AppLayout.jsx";
 
 /**
  * Root component. Connects each URL to its page.
@@ -20,10 +21,15 @@ function App() {
 
       {/* These pages need a logged-in user. */}
       <Route element={<ProtectedRoute />}>
-        <Route path="/" element={<DashboardPage />} />
+        {/* Pages with the sidebar. */}
+        <Route element={<AppLayout />}>
+          <Route path="/" element={<DashboardPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+        </Route>
+
+        {/* The editor uses the full screen, without the sidebar. */}
         <Route path="/notes/new" element={<NoteEditorPage />} />
         <Route path="/notes/:id/edit" element={<NoteEditorPage />} />
-        <Route path="/profile" element={<ProfilePage />} />
       </Route>
 
       <Route path="*" element={<NotFoundPage />} />
