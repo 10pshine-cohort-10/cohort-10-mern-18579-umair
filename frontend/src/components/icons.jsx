@@ -115,3 +115,28 @@ export function ArrowLeftIcon() {
     </Icon>
   );
 }
+
+/**
+ * Magnifying glass, used in the search bar.
+ * @returns {import("react").JSX.Element} The icon.
+ */
+export function SearchIcon() {
+  return (
+    <Icon>
+      <circle cx="11" cy="11" r="7" />
+      <path d="M20 20l-4-4" />
+    </Icon>
+  );
+}
+
+/**
+ * Cross, used to clear the search text.
+ * @returns {import("react").JSX.Element} The icon.
+ */
+export function CloseIcon() {
+  return (
+    <Icon>
+      <path d="M18 6L6 18M6 6l12 12" />
+    </Icon>
+  );
+}
