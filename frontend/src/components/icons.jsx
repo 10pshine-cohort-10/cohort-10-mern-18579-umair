@@ -140,3 +140,30 @@ export function CloseIcon() {
     </Icon>
   );
 }
+
+/**
+ * Trash can, used for Delete note.
+ * @returns {import("react").JSX.Element} The icon.
+ */
+export function TrashIcon() {
+  return (
+    <Icon>
+      <path d="M3 6h18" />
+      <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
+      <path d="M19 6l-1 14a2 2 0 0 1-2 1H8a2 2 0 0 1-2-1L5 6" />
+      <path d="M10 11v6M14 11v6" />
+    </Icon>
+  );
+}
+
+/**
+ * Check mark, used in the success message.
+ * @returns {import("react").JSX.Element} The icon.
+ */
+export function CheckIcon() {
+  return (
+    <Icon>
+      <path d="M20 6L9 17l-5-5" />
+    </Icon>
+  );
+}
