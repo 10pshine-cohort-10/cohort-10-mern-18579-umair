@@ -1,4 +1,8 @@
+/* The toolbar is a <fieldset>, so its default border and margin are removed. */
 .toolbar {
+  margin: 0;
+  min-width: 0;
+  border: none;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

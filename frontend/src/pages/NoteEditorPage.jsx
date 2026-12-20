@@ -169,6 +169,7 @@ function NoteEditorPage() {
               aria-invalid={titleError ? "true" : undefined}
               aria-describedby={titleError ? "title-error" : undefined}
               maxLength={MAX_TITLE_LENGTH}
+              readOnly={isSaving}
               value={title}
               onChange={(event) => {
                 setTitle(event.target.value);
@@ -186,7 +187,11 @@ function NoteEditorPage() {
               </p>
             )}
 
-            <RichTextEditor content={content} onChange={setContent} />
+            <RichTextEditor
+              content={content}
+              onChange={setContent}
+              readOnly={isSaving}
+            />
 
             {saveError && (
               <p className={styles.formError} role="alert">
