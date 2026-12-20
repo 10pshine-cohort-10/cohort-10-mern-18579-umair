@@ -85,7 +85,10 @@ function SignupPage() {
           type="password"
           autoComplete="new-password"
           value={password}
-          onChange={(event) => setPassword(event.target.value)}
+          onChange={(event) => {
+            setPassword(event.target.value);
+            setConfirmError("");
+          }}
         />
         <FormField
           id="confirmPassword"
@@ -94,7 +97,10 @@ function SignupPage() {
           autoComplete="new-password"
           value={confirmPassword}
           error={confirmError}
-          onChange={(event) => setConfirmPassword(event.target.value)}
+          onChange={(event) => {
+            setConfirmPassword(event.target.value);
+            setConfirmError("");
+          }}
         />
 
         {error && (
