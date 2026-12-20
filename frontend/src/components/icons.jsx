@@ -167,3 +167,69 @@ export function CheckIcon() {
     </Icon>
   );
 }
+
+/**
+ * Three lines with dots, used for Bullet list.
+ * @returns {import("react").JSX.Element} The icon.
+ */
+export function ListIcon() {
+  return (
+    <Icon>
+      <path d="M9 6h11M9 12h11M9 18h11" />
+      <path d="M4 6h.01M4 12h.01M4 18h.01" />
+    </Icon>
+  );
+}
+
+/**
+ * Three lines with numbers, used for Numbered list.
+ * @returns {import("react").JSX.Element} The icon.
+ */
+export function OrderedListIcon() {
+  return (
+    <Icon>
+      <path d="M10 6h10M10 12h10M10 18h10" />
+      <path d="M4 6h1v4M4 10h2" />
+      <path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1" />
+    </Icon>
+  );
+}
+
+/**
+ * Marker pen, used for Highlight.
+ * @returns {import("react").JSX.Element} The icon.
+ */
+export function HighlightIcon() {
+  return (
+    <Icon>
+      <path d="M9 11l-6 6v3h9l3-3" />
+      <path d="M22 12l-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4" />
+    </Icon>
+  );
+}
+
+/**
+ * Arrow going back, used for Undo.
+ * @returns {import("react").JSX.Element} The icon.
+ */
+export function UndoIcon() {
+  return (
+    <Icon>
+      <path d="M9 14L4 9l5-5" />
+      <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+    </Icon>
+  );
+}
+
+/**
+ * Arrow going forward, used for Redo.
+ * @returns {import("react").JSX.Element} The icon.
+ */
+export function RedoIcon() {
+  return (
+    <Icon>
+      <path d="M15 14l5-5-5-5" />
+      <path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />
+    </Icon>
+  );
+}
