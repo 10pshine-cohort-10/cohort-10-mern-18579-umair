@@ -36,7 +36,8 @@ const sanitizeContent = (content) => {
 
   return sanitizeHtml(content, {
     allowedTags: ALLOWED_TAGS,
-    allowedAttributes: { a: ["href"] },
+    // "start" keeps the first number of a numbered list, like <ol start="3">.
+    allowedAttributes: { a: ["href"], ol: ["start"] },
     allowedSchemes: ["http", "https", "mailto"],
   });
 };
