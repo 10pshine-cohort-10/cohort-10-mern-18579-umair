@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import NoteCard from "../components/NoteCard.jsx";
 import NoteCardSkeleton from "../components/NoteCardSkeleton.jsx";
+import SearchBar from "../components/SearchBar.jsx";
+import EmptyState from "../components/EmptyState.jsx";
 import { getNotes } from "../api/notesApi.js";
 import getErrorMessage from "../utils/getErrorMessage.js";
 import styles from "./DashboardPage.module.css";
@@ -10,7 +12,8 @@ const SKELETON_COUNT = 6;
 
 /**
  * Dashboard: loads the user's notes and shows them in a grid,
- * with a loading state and an error message with a retry button.
+ * with search, a loading state, an empty state and an error message
+ * with a retry button.
  * @returns {import("react").JSX.Element} The dashboard page.
  */
 function DashboardPage() {
@@ -19,6 +22,8 @@ function DashboardPage() {
   const [error, setError] = useState("");
   // Goes up on "Try again", which runs the effect again.
   const [reloadKey, setReloadKey] = useState(0);
+  // Search text from the search bar (already trimmed).
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     // Becomes false if the page closes before the request ends,
@@ -31,8 +36,11 @@ function DashboardPage() {
      */
     const loadNotes = async () => {
       try {
-        const result = await getNotes();
-        if (isCurrent) setNotes(result);
+        const result = await getNotes({ search });
+        if (isCurrent) {
+          setNotes(result);
+          setError("");
+        }
       } catch (loadError) {
         if (isCurrent) setError(getErrorMessage(loadError));
       } finally {
@@ -45,7 +53,7 @@ function DashboardPage() {
     return () => {
       isCurrent = false;
     };
-  }, [reloadKey]);
+  }, [reloadKey, search]);
 
   /**
    * Clears the error and loads the notes again.
@@ -61,6 +69,8 @@ function DashboardPage() {
 
   return (
     <>
+      <SearchBar onSearch={setSearch} />
+
       <header className={styles.header}>
         <h1 className={styles.heading}>All notes</h1>
         {!isLoading && !error && <p className={styles.count}>{countText}</p>}
@@ -89,7 +99,7 @@ function DashboardPage() {
       )}
 
       {!isLoading && !error && notes.length === 0 && (
-        <p className={styles.message}>No notes yet.</p>
+        <EmptyState search={search} />
       )}
 
       {!isLoading && !error && notes.length > 0 && (
