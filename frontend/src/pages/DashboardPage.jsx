@@ -36,6 +36,8 @@ function DashboardPage() {
   const [deleteError, setDeleteError] = useState("");
   // Text of the success message. Empty means no message.
   const [toastMessage, setToastMessage] = useState("");
+  // Goes up on each success, so the toast starts a new 3 second timer.
+  const [toastId, setToastId] = useState(0);
 
   useEffect(() => {
     // Becomes false if the page closes before the request ends,
@@ -129,8 +131,12 @@ function DashboardPage() {
       setNotes((current) =>
         current.filter((note) => note._id !== noteToDelete._id),
       );
+      // Load the list again, so an older request that still has
+      // this note is ignored.
+      setReloadKey((key) => key + 1);
       setNoteToDelete(null);
       setToastMessage("Note deleted");
+      setToastId((id) => id + 1);
     } catch (deleteFailure) {
       setDeleteError(getErrorMessage(deleteFailure));
     } finally {
@@ -201,7 +207,11 @@ function DashboardPage() {
       />
 
       {toastMessage && (
-        <Toast message={toastMessage} onClose={handleToastClose} />
+        <Toast
+          key={toastId}
+          message={toastMessage}
+          onClose={handleToastClose}
+        />
       )}
     </>
   );
