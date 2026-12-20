@@ -1,6 +1,9 @@
 // The card shows about 3 lines, so a longer preview is not needed.
 const MAX_PREVIEW_LENGTH = 200;
 
+// Splits text into characters as people see them (an emoji or a flag is one character).
+const segmenter = new Intl.Segmenter();
+
 /**
  * Turns note HTML into plain text for the note card preview.
  * DOMParser reads the HTML without running scripts or loading images,
@@ -21,8 +24,12 @@ function getTextPreview(html) {
   // Join extra spaces and new lines into one space.
   const cleanText = text.replace(/\s+/g, " ").trim();
 
-  // Array.from splits by whole characters, so an emoji is never cut in half.
-  return Array.from(cleanText).slice(0, MAX_PREVIEW_LENGTH).join("");
+  // Cut by whole characters, so emoji and flags are never cut in half.
+  const characters = Array.from(
+    segmenter.segment(cleanText),
+    (part) => part.segment,
+  );
+  return characters.slice(0, MAX_PREVIEW_LENGTH).join("");
 }
 
 export default getTextPreview;
