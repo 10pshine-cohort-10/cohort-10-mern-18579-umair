@@ -16,6 +16,9 @@ const NAME_HAS_LETTER = /\p{L}/u;
 // Simple email check: text, then @, then a domain with a dot.
 // Example: name@example.com
 const EMAIL_RULE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Longest email allowed. Checked before EMAIL_RULE, so a very long
+// text cannot make the regex slow.
+const MAX_EMAIL_LENGTH = 254;
 
 /**
  * checks that a value is a non-empty string
@@ -101,11 +104,15 @@ const signup = async ({ name, email, password }) => {
   }
 
   const normalizedEmail = email.toLowerCase().trim();
+  
+  if (normalizedEmail.length > MAX_EMAIL_LENGTH) {
+    throw new AppError("Email must be at most 254 characters", 400);
+  }
 
   if (!EMAIL_RULE.test(normalizedEmail)) {
     throw new AppError("Email must be like name@example.com", 400);
   }
-  
+
   const existingUser = await User.findOne({ email: normalizedEmail });
 
   if (existingUser) {
