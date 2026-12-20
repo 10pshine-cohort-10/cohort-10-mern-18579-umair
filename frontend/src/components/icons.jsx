@@ -88,3 +88,17 @@ export function PencilIcon() {
     </Icon>
   );
 }
+
+/**
+ * Circle with an exclamation mark, used before error messages.
+ * @returns {import("react").JSX.Element} The icon.
+ */
+export function AlertIcon() {
+  return (
+    <Icon>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 7v6" />
+      <path d="M12 17h.01" />
+    </Icon>
+  );
+}
