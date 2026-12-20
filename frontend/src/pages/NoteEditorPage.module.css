@@ -1,0 +1,192 @@
+.page {
+  min-height: 100vh;
+}
+
+/* Navy bar at the top with Back, Cancel and Save. */
+.topBar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  color: var(--color-on-ink);
+  background-color: var(--color-ink);
+}
+
+.back,
+.cancel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-control);
+  font-weight: 600;
+  color: var(--color-on-ink-muted);
+  text-decoration: none;
+}
+
+/* All notes and Cancel get a thin border, so they look like buttons. */
+.back,
+.cancel {
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.back:hover,
+.cancel:hover {
+  color: var(--color-on-ink);
+  background-color: var(--color-ink-2);
+}
+
+/* "All notes / New note" on the left side of the bar. */
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.separator {
+  color: var(--color-on-ink-muted);
+}
+
+.pageTitle {
+  margin: 0;
+  padding: 0 var(--space-2);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-on-ink);
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.save {
+  min-height: var(--control-height);
+  padding: 0 var(--space-5);
+  border: none;
+  border-radius: var(--radius-control);
+  font-weight: 700;
+  color: var(--color-ink);
+  background-color: var(--color-accent);
+  cursor: pointer;
+}
+
+.save:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+
+.save:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.back:focus-visible,
+.cancel:focus-visible,
+.save:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 860px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5);
+}
+
+/* Big title box without a full border, like a document title. */
+.titleInput {
+  width: 100%;
+  padding: var(--space-2) 0;
+  border: none;
+  border-bottom: 2px solid var(--color-border);
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--color-text);
+  background: transparent;
+  outline: none;
+}
+
+.titleInput:focus {
+  border-bottom-color: var(--color-ink);
+}
+
+.titleInput::placeholder {
+  color: var(--color-input-border);
+}
+
+/* Keyboard users still see where they are, even with the red error line. */
+.titleInput:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.titleInputError,
+.titleInputError:focus {
+  border-bottom-color: var(--color-danger);
+}
+
+/* Same look as the field errors on the login page. */
+.fieldError {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: calc(-1 * var(--space-2)) 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-danger);
+}
+
+.fieldError svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+}
+
+.formError {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--color-danger-border);
+  border-radius: var(--radius-control);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-danger);
+  background-color: var(--color-surface);
+}
+
+.message {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+/* Small screens: smaller paddings and title, no page title in the bar. */
+@media (max-width: 640px) {
+  .topBar {
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .separator,
+  .pageTitle {
+    display: none;
+  }
+
+  .main {
+    padding: var(--space-4);
+  }
+
+  .titleInput {
+    font-size: 26px;
+  }
+}
