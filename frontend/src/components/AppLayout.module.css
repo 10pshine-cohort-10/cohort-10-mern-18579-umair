@@ -1,0 +1,22 @@
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* min-width: 0 stops wide content from pushing the page sideways. */
+.main {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-6);
+}
+
+/* Small screens: sidebar on top, page below. */
+@media (max-width: 860px) {
+  .layout {
+    flex-direction: column;
+  }
+
+  .main {
+    padding: var(--space-4);
+  }
+}
