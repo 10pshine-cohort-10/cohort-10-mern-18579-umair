@@ -4,7 +4,7 @@ const TOKEN_KEY = "noterite_token";
 /** Backup copy of the token, used when the browser blocks localStorage. */
 let memoryToken = null;
 
-/** True when saving to localStorage failed, so the memory copy is the real one. */
+/** True when saving or removing in localStorage failed, so the memory copy is the real one. */
 let useMemoryOnly = false;
 
 /**
@@ -47,6 +47,8 @@ export const removeToken = () => {
   try {
     localStorage.removeItem(TOKEN_KEY);
   } catch {
-    // Storage is blocked, so there is nothing saved to remove.
+    // Removing failed, but an old token may still be saved there.
+    // Use only the memory copy (now empty) until a later save works.
+    useMemoryOnly = true;
   }
 };
