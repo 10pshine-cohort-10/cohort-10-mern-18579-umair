@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import NoteCard from "../components/NoteCard.jsx";
 import NoteCardSkeleton from "../components/NoteCardSkeleton.jsx";
 import SearchBar from "../components/SearchBar.jsx";
@@ -17,7 +17,9 @@ const SKELETON_COUNT = 6;
  * @returns {import("react").JSX.Element} The dashboard page.
  */
 function DashboardPage() {
-  const [notes, setNotes] = useState([]);
+  const [notes, setNotes] = useState(
+    /** @type {import("../api/notesApi.js").Note[]} */ ([]),
+  );
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   // Goes up on "Try again", which runs the effect again.
@@ -56,6 +58,23 @@ function DashboardPage() {
   }, [reloadKey, search]);
 
   /**
+   * Starts a new search. Shows the loading state until the new notes
+   * arrive, so an old "No notes" message does not flash.
+   * The search bar can send the same text again; then nothing changes.
+   * @param {string} value The trimmed search text.
+   * @returns {void}
+   */
+  const handleSearch = useCallback(
+    (value) => {
+      if (value === search) return;
+      setError("");
+      setIsLoading(true);
+      setSearch(value);
+    },
+    [search],
+  );
+
+  /**
    * Clears the error and loads the notes again.
    * @returns {void}
    */
@@ -69,7 +88,7 @@ function DashboardPage() {
 
   return (
     <>
-      <SearchBar onSearch={setSearch} />
+      <SearchBar onSearch={handleSearch} />
 
       <header className={styles.header}>
         <h1 className={styles.heading}>All notes</h1>
