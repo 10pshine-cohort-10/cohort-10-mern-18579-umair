@@ -25,7 +25,7 @@ function FormField({ id, label, error = "", ...inputProps }) {
         {...inputProps}
       />
       {error && (
-        <p id={errorId} className={styles.error}>
+        <p id={errorId} className={styles.error} role="alert">
           {error}
         </p>
       )}
