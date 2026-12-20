@@ -6,8 +6,13 @@ import { getToken, removeToken } from "./tokenStorage.js";
  * The base URL comes from VITE_API_URL, or uses the local backend.
  * @type {import("axios").AxiosInstance}
  */
+// Stop waiting after 15 seconds, so loading screens and
+// disabled buttons do not stay stuck if the server does not answer.
+const REQUEST_TIMEOUT_MS = 15000;
+
 const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api",
+  timeout: REQUEST_TIMEOUT_MS,
 });
 
 // Add the token to every request, if the user is logged in.
