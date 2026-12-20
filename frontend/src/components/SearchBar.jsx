@@ -17,6 +17,7 @@ const MAX_SEARCH_LENGTH = 100;
  */
 function SearchBar({ onSearch }) {
   const [text, setText] = useState("");
+  /** @type {import("react").RefObject<HTMLInputElement | null>} */
   const inputRef = useRef(null);
 
   useEffect(() => {
