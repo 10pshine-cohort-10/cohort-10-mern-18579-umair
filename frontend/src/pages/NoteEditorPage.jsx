@@ -11,12 +11,12 @@ import styles from "./NoteEditorPage.module.css";
 const MAX_TITLE_LENGTH = 200;
 
 /**
- * Note editor page. Without an id in the URL it creates a new note.
- * With an id (/notes/:id/edit) it loads that note and saves the changes.
- * @returns {import("react").JSX.Element} The note editor page.
+ * Note editor. Without an id it creates a new note.
+ * With an id it loads that note and saves the changes.
+ * @param {{ id: string | undefined }} props
+ * @returns {import("react").JSX.Element} The note editor.
  */
-function NoteEditorPage() {
-  const { id } = useParams();
+function NoteEditor({ id }) {
   const isEditing = Boolean(id);
   const navigate = useNavigate();
   const [title, setTitle] = useState("");
@@ -203,6 +203,17 @@ function NoteEditorPage() {
       </main>
     </form>
   );
+}
+
+/**
+ * Note editor page. The key makes React start a fresh editor when the
+ * URL moves to another note (or to a new note), so no old title or text
+ * stays in the form.
+ * @returns {import("react").JSX.Element} The note editor page.
+ */
+function NoteEditorPage() {
+  const { id } = useParams();
+  return <NoteEditor key={id ?? "new"} id={id} />;
 }
 
 export default NoteEditorPage;
