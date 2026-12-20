@@ -3,7 +3,9 @@ import NoteCard from "../components/NoteCard.jsx";
 import NoteCardSkeleton from "../components/NoteCardSkeleton.jsx";
 import SearchBar from "../components/SearchBar.jsx";
 import EmptyState from "../components/EmptyState.jsx";
-import { getNotes } from "../api/notesApi.js";
+import ConfirmDialog from "../components/ConfirmDialog.jsx";
+import Toast from "../components/Toast.jsx";
+import { deleteNote, getNotes } from "../api/notesApi.js";
 import getErrorMessage from "../utils/getErrorMessage.js";
 import styles from "./DashboardPage.module.css";
 
@@ -12,8 +14,8 @@ const SKELETON_COUNT = 6;
 
 /**
  * Dashboard: loads the user's notes and shows them in a grid,
- * with search, a loading state, an empty state and an error message
- * with a retry button.
+ * with search, delete (with a confirm popup and a success message),
+ * a loading state, an empty state and an error message with a retry button.
  * @returns {import("react").JSX.Element} The dashboard page.
  */
 function DashboardPage() {
@@ -26,6 +28,14 @@ function DashboardPage() {
   const [reloadKey, setReloadKey] = useState(0);
   // Search text from the search bar (already trimmed).
   const [search, setSearch] = useState("");
+  // The note the user wants to delete. The confirm popup is open while set.
+  const [noteToDelete, setNoteToDelete] = useState(
+    /** @type {import("../api/notesApi.js").Note | null} */ (null),
+  );
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+  // Text of the success message. Empty means no message.
+  const [toastMessage, setToastMessage] = useState("");
 
   useEffect(() => {
     // Becomes false if the page closes before the request ends,
@@ -84,6 +94,56 @@ function DashboardPage() {
     setReloadKey((key) => key + 1);
   };
 
+  /**
+   * Opens the confirm popup for a note.
+   * @param {import("../api/notesApi.js").Note} note
+   * @returns {void}
+   */
+  const handleDeleteClick = (note) => {
+    setDeleteError("");
+    setNoteToDelete(note);
+  };
+
+  /**
+   * Closes the confirm popup without deleting.
+   * @returns {void}
+   */
+  const handleDeleteCancel = () => {
+    setNoteToDelete(null);
+    setDeleteError("");
+  };
+
+  /**
+   * Deletes the note on the backend, then removes it from the list.
+   * On error the popup stays open and shows the message.
+   * @returns {Promise<void>}
+   */
+  const handleDeleteConfirm = async () => {
+    if (!noteToDelete) return;
+
+    setIsDeleting(true);
+    setDeleteError("");
+
+    try {
+      await deleteNote(noteToDelete._id);
+      setNotes((current) =>
+        current.filter((note) => note._id !== noteToDelete._id),
+      );
+      setNoteToDelete(null);
+      setToastMessage("Note deleted");
+    } catch (deleteFailure) {
+      setDeleteError(getErrorMessage(deleteFailure));
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  /**
+   * Hides the success message.
+   * @returns {void}
+   */
+  const handleToastClose = useCallback(() => setToastMessage(""), []);
+
   const countText = notes.length === 1 ? "1 note" : `${notes.length} notes`;
 
   return (
@@ -124,9 +184,24 @@ function DashboardPage() {
       {!isLoading && !error && notes.length > 0 && (
         <div className={styles.grid}>
           {notes.map((note) => (
-            <NoteCard key={note._id} note={note} />
+            <NoteCard key={note._id} note={note} onDelete={handleDeleteClick} />
           ))}
         </div>
+      )}
+
+      <ConfirmDialog
+        isOpen={noteToDelete !== null}
+        title="Delete this note?"
+        message={`"${noteToDelete?.title ?? ""}" will be deleted. This cannot be undone.`}
+        confirmText="Delete"
+        isBusy={isDeleting}
+        error={deleteError}
+        onConfirm={handleDeleteConfirm}
+        onCancel={handleDeleteCancel}
+      />
+
+      {toastMessage && (
+        <Toast message={toastMessage} onClose={handleToastClose} />
       )}
     </>
   );
