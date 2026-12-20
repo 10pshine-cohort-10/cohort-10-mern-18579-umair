@@ -45,6 +45,13 @@
   cursor: not-allowed;
 }
 
+/* While saving, the whole toolbar is disabled. An active button keeps
+   its dark background, so its white text stays visible. */
+.active:disabled,
+.active:disabled:hover {
+  background-color: var(--color-ink);
+}
+
 .button:focus-visible {
   outline: 2px solid var(--color-ink);
   outline-offset: 2px;
