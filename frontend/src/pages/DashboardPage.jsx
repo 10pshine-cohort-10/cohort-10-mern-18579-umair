@@ -5,7 +5,9 @@ import SearchBar from "../components/SearchBar.jsx";
 import EmptyState from "../components/EmptyState.jsx";
 import ConfirmDialog from "../components/ConfirmDialog.jsx";
 import Toast from "../components/Toast.jsx";
-import { deleteNote, getNotes } from "../api/notesApi.js";
+import { DownloadIcon } from "../components/icons.jsx";
+import { deleteNote, exportNotes, getNotes } from "../api/notesApi.js";
+import downloadJsonFile from "../utils/downloadJsonFile.js";
 import getErrorMessage from "../utils/getErrorMessage.js";
 import styles from "./DashboardPage.module.css";
 
@@ -38,6 +40,8 @@ function DashboardPage() {
   const [toastMessage, setToastMessage] = useState("");
   // Goes up on each success, so the toast starts a new 3 second timer.
   const [toastId, setToastId] = useState(0);
+  const [isExporting, setIsExporting] = useState(false);
+  const [exportError, setExportError] = useState("");
 
   useEffect(() => {
     // Becomes false if the page closes before the request ends,
@@ -150,6 +154,26 @@ function DashboardPage() {
    */
   const handleToastClose = useCallback(() => setToastMessage(""), []);
 
+  /**
+   * Downloads all of the user's notes as a notes.json file.
+   * @returns {Promise<void>}
+   */
+  const handleExport = async () => {
+    setIsExporting(true);
+    setExportError("");
+
+    try {
+      const data = await exportNotes();
+      downloadJsonFile(data, "notes.json");
+      setToastMessage("Notes exported");
+      setToastId((id) => id + 1);
+    } catch (exportFailure) {
+      setExportError(getErrorMessage(exportFailure));
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   const countText = notes.length === 1 ? "1 note" : `${notes.length} notes`;
 
   return (
@@ -157,13 +181,30 @@ function DashboardPage() {
       <SearchBar onSearch={handleSearch} />
 
       <header className={styles.header}>
-        <h1 className={styles.heading}>All notes</h1>
-        {/* Always on the page, so screen readers read the new count
-            after each search. A live region must exist before its text changes. */}
-        <p className={styles.count} role="status">
-          {!isLoading && !error ? countText : ""}
-        </p>
+        <div>
+          <h1 className={styles.heading}>All notes</h1>
+          {/* Always on the page, so screen readers read the new count
+              after each search. A live region must exist before its text changes. */}
+          <p className={styles.count} role="status">
+            {!isLoading && !error ? countText : ""}
+          </p>
+        </div>
+        <button
+          type="button"
+          className={styles.exportButton}
+          onClick={handleExport}
+          disabled={isExporting}
+        >
+          <DownloadIcon />
+          {isExporting ? "Exporting..." : "Export notes"}
+        </button>
       </header>
+
+      {exportError && (
+        <p className={styles.exportError} role="alert">
+          {exportError}
+        </p>
+      )}
 
       {isLoading && (
         <>
