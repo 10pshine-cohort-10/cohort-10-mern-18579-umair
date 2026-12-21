@@ -73,3 +73,12 @@ export const updateNote = async (id, data) => {
 export const deleteNote = async (id) => {
   await apiClient.delete(`/notes/${id}`);
 };
+
+/**
+ * Gets all of the user's notes for a backup file.
+ * @returns {Promise<{ notes: { title: string, content: string }[] }>} The export data.
+ */
+export const exportNotes = async () => {
+  const response = await apiClient.get("/notes/export");
+  return response.data;
+};
