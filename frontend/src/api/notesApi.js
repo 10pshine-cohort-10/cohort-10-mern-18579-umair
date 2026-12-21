@@ -82,3 +82,21 @@ export const exportNotes = async () => {
   const response = await apiClient.get("/notes/export");
   return response.data;
 };
+
+// Import can send up to 100 big notes, so it gets more time
+// than the normal 15 second limit.
+const IMPORT_TIMEOUT_MS = 60000;
+
+/**
+ * Adds notes from a backup file to the user's notes.
+ * @param {{ title: string, content: string }[]} notes
+ * @returns {Promise<{ message: string, count: number }>} How many notes were added.
+ */
+export const importNotes = async (notes) => {
+  const response = await apiClient.post(
+    "/notes/import",
+    { notes },
+    { timeout: IMPORT_TIMEOUT_MS },
+  );
+  return response.data;
+};
