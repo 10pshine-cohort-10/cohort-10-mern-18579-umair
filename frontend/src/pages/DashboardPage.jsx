@@ -5,9 +5,8 @@ import SearchBar from "../components/SearchBar.jsx";
 import EmptyState from "../components/EmptyState.jsx";
 import ConfirmDialog from "../components/ConfirmDialog.jsx";
 import Toast from "../components/Toast.jsx";
-import { DownloadIcon } from "../components/icons.jsx";
-import { deleteNote, exportNotes, getNotes } from "../api/notesApi.js";
-import downloadJsonFile from "../utils/downloadJsonFile.js";
+import NoteTransferButtons from "../components/NoteTransferButtons.jsx";
+import { deleteNote, getNotes } from "../api/notesApi.js";
 import getErrorMessage from "../utils/getErrorMessage.js";
 import styles from "./DashboardPage.module.css";
 
@@ -17,7 +16,8 @@ const SKELETON_COUNT = 6;
 /**
  * Dashboard: loads the user's notes and shows them in a grid,
  * with search, delete (with a confirm popup and a success message),
- * a loading state, an empty state and an error message with a retry button.
+ * import and export buttons, a loading state, an empty state
+ * and an error message with a retry button.
  * @returns {import("react").JSX.Element} The dashboard page.
  */
 function DashboardPage() {
@@ -40,8 +40,6 @@ function DashboardPage() {
   const [toastMessage, setToastMessage] = useState("");
   // Goes up on each success, so the toast starts a new 3 second timer.
   const [toastId, setToastId] = useState(0);
-  const [isExporting, setIsExporting] = useState(false);
-  const [exportError, setExportError] = useState("");
 
   useEffect(() => {
     // Becomes false if the page closes before the request ends,
@@ -101,6 +99,16 @@ function DashboardPage() {
   };
 
   /**
+   * Shows a success message.
+   * @param {string} message
+   * @returns {void}
+   */
+  const showToast = (message) => {
+    setToastMessage(message);
+    setToastId((id) => id + 1);
+  };
+
+  /**
    * Opens the confirm popup for a note.
    * @param {import("../api/notesApi.js").Note} note
    * @returns {void}
@@ -139,8 +147,7 @@ function DashboardPage() {
       // this note is ignored.
       setReloadKey((key) => key + 1);
       setNoteToDelete(null);
-      setToastMessage("Note deleted");
-      setToastId((id) => id + 1);
+      showToast("Note deleted");
     } catch (deleteFailure) {
       setDeleteError(getErrorMessage(deleteFailure));
     } finally {
@@ -153,26 +160,6 @@ function DashboardPage() {
    * @returns {void}
    */
   const handleToastClose = useCallback(() => setToastMessage(""), []);
-
-  /**
-   * Downloads all of the user's notes as a notes.json file.
-   * @returns {Promise<void>}
-   */
-  const handleExport = async () => {
-    setIsExporting(true);
-    setExportError("");
-
-    try {
-      const data = await exportNotes();
-      downloadJsonFile(data, "notes.json");
-      setToastMessage("Notes exported");
-      setToastId((id) => id + 1);
-    } catch (exportFailure) {
-      setExportError(getErrorMessage(exportFailure));
-    } finally {
-      setIsExporting(false);
-    }
-  };
 
   const countText = notes.length === 1 ? "1 note" : `${notes.length} notes`;
 
@@ -189,22 +176,9 @@ function DashboardPage() {
             {!isLoading && !error ? countText : ""}
           </p>
         </div>
-        <button
-          type="button"
-          className={styles.exportButton}
-          onClick={handleExport}
-          disabled={isExporting}
-        >
-          <DownloadIcon />
-          {isExporting ? "Exporting..." : "Export notes"}
-        </button>
+        {/* After an import, load the list again so the new notes show up. */}
+        <NoteTransferButtons onSuccess={showToast} onImported={handleRetry} />
       </header>
-
-      {exportError && (
-        <p className={styles.exportError} role="alert">
-          {exportError}
-        </p>
-      )}
 
       {isLoading && (
         <>
