@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
+    "fill-plain-text": "node src/scripts/fillPlainText.js",
     "test": "echo \"Error: Tests not configured yet\" && exit 1"
   },
   "keywords": [],
