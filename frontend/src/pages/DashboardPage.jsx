@@ -225,13 +225,16 @@ function DashboardPage() {
         onCancel={handleDeleteCancel}
       />
 
-      {toastMessage && (
-        <Toast
-          key={toastId}
-          message={toastMessage}
-          onClose={handleToastClose}
-        />
-      )}
+      {/* Always on the page, so screen readers read each new message. */}
+      <div role="status">
+        {toastMessage && (
+          <Toast
+            key={toastId}
+            message={toastMessage}
+            onClose={handleToastClose}
+          />
+        )}
+      </div>
     </>
   );
 }
