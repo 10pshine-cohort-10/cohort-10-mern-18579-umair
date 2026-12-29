@@ -12,10 +12,10 @@ const segmenter = new Intl.Segmenter();
  * @returns {string} Plain text, at most 200 characters.
  */
 function getTextPreview(html) {
-  // Add a space after each block, so "<h1>Hi</h1><p>There</p>" becomes "Hi There".
+  // Replace block tags with a space, so "<h1>Hi</h1><p>There</p>" becomes "Hi There".
   // The list matches the block tags that the backend allows.
   const spaced = html.replace(
-    /<\/(p|h[1-6]|li|div|blockquote|pre)>|<br\s*\/?>|<hr\s*\/?>/gi,
+    /<\/?(p|br|hr|h[1-6]|ul|ol|li|div|blockquote|pre)\b[^>]*>/gi,
     " ",
   );
   const doc = new DOMParser().parseFromString(spaced, "text/html");
