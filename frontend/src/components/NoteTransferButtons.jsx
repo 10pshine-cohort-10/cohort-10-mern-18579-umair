@@ -62,17 +62,20 @@ function NoteTransferButtons({ onSuccess, onImported }) {
     event.target.value = "";
     if (!file) return;
 
-    let notesToImport;
-    try {
-      notesToImport = await readNotesFile(file);
-    } catch (readFailure) {
-      setError(/** @type {Error} */ (readFailure).message);
-      return;
-    }
-
+    // Lock the button before reading, so a slow read cannot start
+    // a second import of the same file.
     setIsImporting(true);
+    setError("");
 
     try {
+      let notesToImport;
+      try {
+        notesToImport = await readNotesFile(file);
+      } catch (readFailure) {
+        setError(/** @type {Error} */ (readFailure).message);
+        return;
+      }
+
       const result = await importNotes(notesToImport);
       onSuccess(
         result.count === 1
