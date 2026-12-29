@@ -20,7 +20,7 @@ function Toast({ message, onClose }) {
   }, [message, onClose]);
 
   return (
-    <div className={styles.toast} role="status">
+    <div className={styles.toast}>
       <span className={styles.icon}>
         <CheckIcon />
       </span>
