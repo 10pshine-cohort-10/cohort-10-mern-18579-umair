@@ -1,6 +1,7 @@
 const Note = require("../models/Note");
 const AppError = require("../utils/AppError");
 const sanitizeContent = require("../utils/sanitizeContent");
+const getPlainText = require("../utils/getPlainText");
 
 const MAX_IMPORT_NOTES = 100;
 
@@ -67,6 +68,7 @@ const importNotes = async (userId, notes) => {
     return {
       title,
       content,
+      plainText: getPlainText(content),
       owner: userId,
     };
   });

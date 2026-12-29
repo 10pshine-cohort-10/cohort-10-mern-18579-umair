@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 const Note = require("../models/Note");
 const AppError = require("../utils/AppError");
 const sanitizeContent = require("../utils/sanitizeContent");
+const getPlainText = require("../utils/getPlainText");
 const { searchFilter, dateFilter } = require("../utils/noteFilters");
 
 /**
@@ -31,9 +32,12 @@ const findUserNote = async (userId, noteId) => {
  * @returns {Promise<import("../types").NoteDoc>}
  */
 const createNote = async (userId, { title, content }) => {
+  const safeContent = sanitizeContent(content ?? "");
+
   return Note.create({
     title,
-    content: sanitizeContent(content ?? ""),
+    content: safeContent,
+    plainText: getPlainText(safeContent),
     owner: userId,
   });
 };
@@ -83,6 +87,7 @@ const updateNote = async (userId, noteId, { title, content }) => {
   }
   if (content !== undefined) {
     note.content = sanitizeContent(content ?? "");
+    note.plainText = getPlainText(note.content);
   }
 
   return note.save();
