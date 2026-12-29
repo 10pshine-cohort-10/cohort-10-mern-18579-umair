@@ -2,12 +2,23 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 const AppError = require("../utils/AppError");
+const mongoose = require("mongoose");
 
 const PASSWORD_RULE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
 const PASSWORD_MESSAGE =
   "Password must be at least 8 characters and include an uppercase letter, a lowercase letter, a number and a special character";
 const MAX_PASSWORD_BYTES = 72;
 const SALT_ROUNDS = 10;
+const MIN_NAME_LENGTH = 2;
+const MAX_NAME_LENGTH = 50;
+// \p{L} matches a letter in any language (English, Urdu, and others).
+const NAME_HAS_LETTER = /\p{L}/u;
+// Simple email check: text, then @, then a domain with a dot.
+// Example: name@example.com
+const EMAIL_RULE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Longest email allowed. Checked before EMAIL_RULE, so a very long
+// text cannot make the regex slow.
+const MAX_EMAIL_LENGTH = 254;
 
 /**
  * checks that a value is a non-empty string
@@ -79,7 +90,29 @@ const signup = async ({ name, email, password }) => {
     throw new AppError(PASSWORD_MESSAGE, 400);
   }
 
+  const trimmedName = name.trim();
+
+  if (
+    trimmedName.length < MIN_NAME_LENGTH ||
+    trimmedName.length > MAX_NAME_LENGTH
+  ) {
+    throw new AppError("Name must be 2 to 50 characters", 400);
+  }
+
+  if (!NAME_HAS_LETTER.test(trimmedName)) {
+    throw new AppError("Name must contain letters", 400);
+  }
+
   const normalizedEmail = email.toLowerCase().trim();
+  
+  if (normalizedEmail.length > MAX_EMAIL_LENGTH) {
+    throw new AppError("Email must be at most 254 characters", 400);
+  }
+
+  if (!EMAIL_RULE.test(normalizedEmail)) {
+    throw new AppError("Email must be like name@example.com", 400);
+  }
+
   const existingUser = await User.findOne({ email: normalizedEmail });
 
   if (existingUser) {
@@ -89,7 +122,7 @@ const signup = async ({ name, email, password }) => {
   const hashedPassword = await bcrypt.hash(password, SALT_ROUNDS);
 
   const user = new User({
-    name: name.trim(),
+    name: trimmedName,
     email: normalizedEmail,
     password: hashedPassword,
   });
@@ -133,4 +166,23 @@ const login = async ({ email, password }) => {
   return { user: toSafeUser(user), token: createToken(user._id.toString()) };
 };
 
-module.exports = { signup, login };
+/**
+ * finds a user by id
+ * @param {string} userId
+ * @returns {Promise<{ id: string, name: string, email: string }>}
+ */
+const getUserById = async (userId) => {
+  if (!mongoose.isValidObjectId(userId)) {
+    throw new AppError("User not found", 404);
+  }
+
+  const user = await User.findById(userId);
+
+  if (!user) {
+    throw new AppError("User not found", 404);
+  }
+
+  return toSafeUser(user);
+};
+
+module.exports = { signup, login, getUserById };

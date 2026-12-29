@@ -1,0 +1,73 @@
+.dialog {
+  width: min(420px, calc(100% - 32px));
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+}
+
+/* Dark see-through layer behind the popup. */
+.dialog::backdrop {
+  background-color: rgba(20, 27, 45, 0.5);
+}
+
+.title {
+  margin: 0 0 var(--space-2);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.message {
+  margin: 0;
+  color: var(--color-muted);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.error {
+  margin: var(--space-3) 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-danger);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+
+.cancel,
+.confirm {
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-control);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cancel {
+  border: 1px solid var(--color-input-border);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+}
+
+.confirm {
+  border: none;
+  color: var(--color-on-ink);
+  background-color: var(--color-danger);
+}
+
+.cancel:disabled,
+.confirm:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.cancel:focus-visible,
+.confirm:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
