@@ -29,7 +29,7 @@ const toDate = (value) => {
 };
 
 /**
- * builds the filter for notes whose title or content has the search text
+ * builds the filter for notes whose title or visible text has the search text
  * @param {unknown} search
  * @returns {object}
  */
@@ -48,7 +48,7 @@ const searchFilter = (search) => {
   }
 
   const pattern = new RegExp(escapeRegex(search.trim()), "i");
-  return { $or: [{ title: pattern }, { content: pattern }] };
+  return { $or: [{ title: pattern }, { plainText: pattern }] };
 };
 
 /**
