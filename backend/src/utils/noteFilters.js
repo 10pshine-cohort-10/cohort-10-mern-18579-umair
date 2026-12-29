@@ -47,7 +47,9 @@ const searchFilter = (search) => {
     return {};
   }
 
-  const pattern = new RegExp(escapeRegex(search.trim()), "i");
+  // any spaces in the search match any spaces in the note
+  const text = escapeRegex(search.trim()).replace(/\s+/g, "\\s+");
+  const pattern = new RegExp(text, "i");
   return { $or: [{ title: pattern }, { plainText: pattern }] };
 };
 
