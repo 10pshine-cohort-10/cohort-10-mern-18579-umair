@@ -15,7 +15,9 @@ import {
  * @returns {import("react").JSX.Element} The app wrapped in the auth context.
  */
 function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(
+    /** @type {import("../api/authApi.js").User | null} */ (null),
+  );
   const [isLoading, setIsLoading] = useState(Boolean(getToken()));
   // Goes up on every login and logout, so an older
   // GET /auth/me result can tell that a newer session started.
