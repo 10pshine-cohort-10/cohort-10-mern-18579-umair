@@ -71,14 +71,14 @@ function DashboardPage() {
     };
   }, [reloadKey, search]);
 
-  /**
-   * Starts a new search. Shows the loading state until the new notes
-   * arrive, so an old "No notes" message does not flash.
-   * The search bar can send the same text again; then nothing changes.
-   * @param {string} value The trimmed search text.
-   * @returns {void}
-   */
+  // Starts a new search. Shows the loading state until the new notes
+  // arrive, so an old "No notes" message does not flash.
+  // The search bar can send the same text again; then nothing changes.
   const handleSearch = useCallback(
+    /**
+     * @param {string} value The trimmed search text.
+     * @returns {void}
+     */
     (value) => {
       if (value === search) return;
       setError("");
