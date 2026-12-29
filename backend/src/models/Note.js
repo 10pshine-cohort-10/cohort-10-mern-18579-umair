@@ -13,13 +13,27 @@ const noteSchema = new mongoose.Schema(
       default: "",
       maxlength: [20000, "Content must be 20000 characters or less"],
     },
+    // visible text of the content, used only for search
+    plainText: {
+      type: String,
+      select: false,
+    },
     owner: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       required: true,
     },
   },
-  { timestamps: true },
+  {
+    timestamps: true,
+    toJSON: {
+      // keeps plainText out of the API responses
+      transform: (_doc, note) => {
+        delete note.plainText;
+        return note;
+      },
+    },
+  },
 );
 
 noteSchema.index({ owner: 1, updatedAt: -1 });
