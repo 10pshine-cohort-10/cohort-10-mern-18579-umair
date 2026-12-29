@@ -3,10 +3,15 @@
  * The file must look like an export file: { "notes": [ ... ] }.
  * @param {File} file The file the user picked.
  * @returns {Promise<{ title: string, content: string }[]>} The notes in the file.
- * @throws {Error} When the file is not valid JSON or has no notes.
+ * @throws {Error} When the file cannot be read, is not valid JSON or has no notes.
  */
 async function readNotesFile(file) {
-  const text = await file.text();
+  let text;
+  try {
+    text = await file.text();
+  } catch {
+    throw new Error("Could not read this file.");
+  }
 
   let data;
   try {
