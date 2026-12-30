@@ -95,8 +95,9 @@ function NoteTransferButtons({ onSuccess, onImported }) {
       );
     }
 
-    // Load the list again if some notes were added.
-    if (addedCount > 0) onImported();
+    // Load the list again, also after an error. The server can save
+    // the notes even when its answer does not reach the browser.
+    onImported();
   };
 
   /**
