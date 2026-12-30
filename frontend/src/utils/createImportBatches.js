@@ -5,7 +5,6 @@ const BATCH_SIZE = 100;
  * One part of an import file.
  * @typedef {object} ImportBatch
  * @property {string} importId Id of this batch. The backend saves each id only once.
- * @property {number} start How many notes come before this batch in the file.
  * @property {{ title: string, content: string }[]} notes
  */
 
@@ -26,7 +25,7 @@ function createImportBatches(notes, savedIds) {
     const importId = savedIds.get(key) ?? crypto.randomUUID();
 
     savedIds.set(key, importId);
-    batches.push({ importId, start, notes: batchNotes });
+    batches.push({ importId, notes: batchNotes });
   }
 
   return batches;
