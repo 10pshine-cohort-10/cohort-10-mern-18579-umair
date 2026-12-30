@@ -89,13 +89,15 @@ const IMPORT_TIMEOUT_MS = 60000;
 
 /**
  * Adds notes from a backup file to the user's notes.
- * @param {{ title: string, content: string }[]} notes
+ * Sending the same importId again does not add the notes twice.
+ * @param {string} importId
+ * @param {{ title: string, content: string }[]} notes Up to 100 notes.
  * @returns {Promise<{ message: string, count: number }>} How many notes were added.
  */
-export const importNotes = async (notes) => {
+export const importNotes = async (importId, notes) => {
   const response = await apiClient.post(
     "/notes/import",
-    { notes },
+    { importId, notes },
     { timeout: IMPORT_TIMEOUT_MS },
   );
   return response.data;

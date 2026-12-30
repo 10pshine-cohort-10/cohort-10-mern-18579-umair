@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { DownloadIcon, UploadIcon } from "./icons.jsx";
 import { exportNotes, importNotes } from "../api/notesApi.js";
 import downloadJsonFile from "../utils/downloadJsonFile.js";
+import createImportBatches from "../utils/createImportBatches.js";
 import readNotesFile from "../utils/readNotesFile.js";
 import getErrorMessage from "../utils/getErrorMessage.js";
 import styles from "./NoteTransferButtons.module.css";
@@ -19,9 +20,13 @@ import styles from "./NoteTransferButtons.module.css";
 function NoteTransferButtons({ onSuccess, onImported }) {
   const [isExporting, setIsExporting] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
+  // Text like "Importing 100 of 250...", shown on the Import button.
+  const [progress, setProgress] = useState("");
   const [error, setError] = useState("");
   // The hidden file input. The Import button opens it.
   const fileInputRef = useRef(/** @type {HTMLInputElement | null} */ (null));
+  // Batch ids of a failed import, so a retry does not make copies.
+  const importIdsRef = useRef(/** @type {Map<string, string>} */ (new Map()));
 
   /**
    * Downloads all of the user's notes as a notes.json file.
@@ -52,7 +57,41 @@ function NoteTransferButtons({ onSuccess, onImported }) {
   };
 
   /**
-   * Reads the picked file and sends its notes to the backend.
+   * Sends the notes in batches. Stops at the first error.
+   * @param {{ title: string, content: string }[]} notes
+   * @returns {Promise<void>}
+   */
+  const sendBatches = async (notes) => {
+    const batches = createImportBatches(notes, importIdsRef.current);
+    let addedCount = 0;
+
+    try {
+      for (const batch of batches) {
+        setProgress(`Importing ${addedCount} of ${notes.length}...`);
+        const result = await importNotes(batch.importId, batch.notes);
+        addedCount += result.count;
+      }
+
+      // All done. The next import is a new one, so it gets new ids.
+      importIdsRef.current.clear();
+      onSuccess(
+        addedCount === 1 ? "1 note imported" : `${addedCount} notes imported`,
+      );
+    } catch (importFailure) {
+      const message = getErrorMessage(importFailure);
+      setError(
+        addedCount === 0
+          ? message
+          : `${addedCount} of ${notes.length} notes were added. Error in the next batch: ${message}`,
+      );
+    }
+
+    // Load the list again if some notes were added.
+    if (addedCount > 0) onImported();
+  };
+
+  /**
+   * Reads the picked file and imports its notes.
    * @param {import("react").ChangeEvent<HTMLInputElement>} event
    * @returns {Promise<void>}
    */
@@ -65,26 +104,14 @@ function NoteTransferButtons({ onSuccess, onImported }) {
     // Lock the button before reading, so a slow read cannot start
     // a second import of the same file.
     setIsImporting(true);
+    setProgress("Importing...");
     setError("");
 
     try {
-      let notesToImport;
-      try {
-        notesToImport = await readNotesFile(file);
-      } catch (readFailure) {
-        setError(/** @type {Error} */ (readFailure).message);
-        return;
-      }
-
-      const result = await importNotes(notesToImport);
-      onSuccess(
-        result.count === 1
-          ? "1 note imported"
-          : `${result.count} notes imported`,
-      );
-      onImported();
-    } catch (importFailure) {
-      setError(getErrorMessage(importFailure));
+      const notesToImport = await readNotesFile(file);
+      await sendBatches(notesToImport);
+    } catch (readFailure) {
+      setError(/** @type {Error} */ (readFailure).message);
     } finally {
       setIsImporting(false);
     }
@@ -100,7 +127,7 @@ function NoteTransferButtons({ onSuccess, onImported }) {
           disabled={isImporting}
         >
           <UploadIcon />
-          {isImporting ? "Importing..." : "Import notes"}
+          {isImporting ? progress : "Import notes"}
         </button>
         <button
           type="button"
