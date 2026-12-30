@@ -1,0 +1,47 @@
+.box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-4);
+  border: 1px dashed var(--color-input-border);
+  border-radius: var(--radius-card);
+  text-align: center;
+  background-color: var(--color-surface);
+}
+
+.title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  /* Long search words wrap instead of going outside the box. */
+  overflow-wrap: anywhere;
+}
+
+.text {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.create {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  margin-top: var(--space-3);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-control);
+  font-weight: 700;
+  color: var(--color-ink);
+  text-decoration: none;
+  background-color: var(--color-accent);
+}
+
+.create:hover {
+  filter: brightness(1.05);
+}
+
+.create:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
