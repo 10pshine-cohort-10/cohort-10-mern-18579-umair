@@ -7,6 +7,11 @@ import readNotesFile from "../utils/readNotesFile.js";
 import getErrorMessage from "../utils/getErrorMessage.js";
 import styles from "./NoteTransferButtons.module.css";
 
+// Batch ids of a failed import, so a retry does not make copies.
+// Kept outside the component, so they stay when the user opens another page.
+/** @type {Map<string, string>} */
+const savedImportIds = new Map();
+
 /**
  * Import and Export buttons for the dashboard.
  * Export downloads all notes as notes.json.
@@ -25,8 +30,6 @@ function NoteTransferButtons({ onSuccess, onImported }) {
   const [error, setError] = useState("");
   // The hidden file input. The Import button opens it.
   const fileInputRef = useRef(/** @type {HTMLInputElement | null} */ (null));
-  // Batch ids of a failed import, so a retry does not make copies.
-  const importIdsRef = useRef(/** @type {Map<string, string>} */ (new Map()));
 
   /**
    * Downloads all of the user's notes as a notes.json file.
@@ -62,7 +65,7 @@ function NoteTransferButtons({ onSuccess, onImported }) {
    * @returns {Promise<void>}
    */
   const sendBatches = async (notes) => {
-    const batches = createImportBatches(notes, importIdsRef.current);
+    const batches = createImportBatches(notes, savedImportIds);
     let addedCount = 0;
 
     try {
@@ -73,7 +76,7 @@ function NoteTransferButtons({ onSuccess, onImported }) {
       }
 
       // All done. The next import is a new one, so it gets new ids.
-      importIdsRef.current.clear();
+      savedImportIds.clear();
       onSuccess(
         addedCount === 1 ? "1 note imported" : `${addedCount} notes imported`,
       );
