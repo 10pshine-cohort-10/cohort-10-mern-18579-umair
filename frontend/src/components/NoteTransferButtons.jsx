@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { DownloadIcon, UploadIcon } from "./icons.jsx";
 import { exportNotes, importNotes } from "../api/notesApi.js";
+import { getToken } from "../api/tokenStorage.js";
 import downloadJsonFile from "../utils/downloadJsonFile.js";
 import createImportBatches from "../utils/createImportBatches.js";
 import readNotesFile from "../utils/readNotesFile.js";
@@ -66,10 +67,15 @@ function NoteTransferButtons({ onSuccess, onImported }) {
    */
   const sendBatches = async (notes) => {
     const batches = createImportBatches(notes, savedImportIds);
+    const startToken = getToken();
     let addedCount = 0;
 
     try {
       for (const batch of batches) {
+        // Stop if the user logged out, so the notes of one user
+        // are never added to another account.
+        if (getToken() !== startToken) return;
+
         setProgress(`Importing ${addedCount} of ${notes.length}...`);
         const result = await importNotes(batch.importId, batch.notes);
         addedCount += result.count;
