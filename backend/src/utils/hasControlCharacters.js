@@ -8,8 +8,9 @@ const ALLOWED_CHARACTERS = ["\t", "\n", "\r"];
  */
 const hasControlCharacters = (text) => {
   for (const character of text) {
-    // normal letters start from code 32 (space), hidden ones are below it
-    const isHidden = character.charCodeAt(0) < 32;
+    // codes 0-31 and 127-159 are hidden characters, not letters
+    const code = character.charCodeAt(0);
+    const isHidden = code < 32 || (code >= 127 && code <= 159);
 
     if (isHidden && !ALLOWED_CHARACTERS.includes(character)) {
       return true;
