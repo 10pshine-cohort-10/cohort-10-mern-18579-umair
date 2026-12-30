@@ -1,4 +1,15 @@
 const mongoose = require("mongoose");
+const hasControlCharacters = require("../utils/hasControlCharacters");
+
+/**
+ * makes a rule that rejects hidden control characters
+ * @param {string} field - field name for the error message
+ * @returns {{ validator: (text: string) => boolean, message: string }}
+ */
+const noControlCharacters = (field) => ({
+  validator: (text) => !hasControlCharacters(text),
+  message: `${field} has hidden characters that are not allowed`,
+});
 
 const noteSchema = new mongoose.Schema(
   {
@@ -7,11 +18,13 @@ const noteSchema = new mongoose.Schema(
       required: [true, "Title is required"],
       trim: true,
       maxlength: [200, "Title must be 200 characters or less"],
+      validate: noControlCharacters("Title"),
     },
     content: {
       type: String,
       default: "",
       maxlength: [20000, "Content must be 20000 characters or less"],
+      validate: noControlCharacters("Content"),
     },
     // visible text of the content, used only for search
     plainText: {
