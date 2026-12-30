@@ -4,6 +4,7 @@ const app = require("./app");
 const connectDB = require("./config/db");
 const logger = require("./utils/logger");
 const User = require("./models/User");
+const ImportRecord = require("./models/ImportRecord");
 
 const PORT = process.env.PORT || 5000;
 
@@ -32,6 +33,7 @@ const startServer = async () => {
     checkJwtSecret();
     await connectDB();
     await User.init();
+    await ImportRecord.init();
 
     app.listen(PORT, (error) => {
       if (error) {
