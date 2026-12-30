@@ -32,6 +32,7 @@ const importNotes = async (req, res, next) => {
   try {
     const count = await noteTransferService.importNotes(
       req.userId,
+      req.body?.importId,
       req.body?.notes,
     );
 

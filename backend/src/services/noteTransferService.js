@@ -1,9 +1,13 @@
+const mongoose = require("mongoose");
 const Note = require("../models/Note");
+const ImportRecord = require("../models/ImportRecord");
 const AppError = require("../utils/AppError");
 const sanitizeContent = require("../utils/sanitizeContent");
 const getPlainText = require("../utils/getPlainText");
+const hasControlCharacters = require("../utils/hasControlCharacters");
 
 const MAX_IMPORT_NOTES = 100;
+const MAX_IMPORT_ID_LENGTH = 100;
 
 /**
  * exports the user's notes
@@ -20,12 +24,50 @@ const exportNotes = async (userId) => {
 };
 
 /**
- * imports notes for the user
+ * saves the notes only if this importId was not used before
  * @param {string} userId
+ * @param {string} importId
+ * @param {object[]} notes - notes that are already checked
+ * @returns {Promise<number>}
+ */
+const saveImportOnce = async (userId, importId, notes) => {
+  // a transaction saves everything or nothing
+  return mongoose.connection.transaction(async (session) => {
+    const oldImport = await ImportRecord.findOne({
+      owner: userId,
+      importId,
+    }).session(session);
+
+    if (oldImport) {
+      return oldImport.count;
+    }
+
+    await ImportRecord.create(
+      [{ owner: userId, importId, count: notes.length }],
+      { session },
+    );
+    await Note.insertMany(notes, { session });
+
+    return notes.length;
+  });
+};
+
+/**
+ * imports notes for the user, a retry with the same importId adds no copies
+ * @param {string} userId
+ * @param {unknown} importId
  * @param {unknown} notes
  * @returns {Promise<number>}
  */
-const importNotes = async (userId, notes) => {
+const importNotes = async (userId, importId, notes) => {
+  if (
+    typeof importId !== "string" ||
+    !importId ||
+    importId.length > MAX_IMPORT_ID_LENGTH
+  ) {
+    throw new AppError("A valid importId is required", 400);
+  }
+
   if (!Array.isArray(notes) || notes.length === 0) {
     throw new AppError("A non-empty notes array is required", 400);
   }
@@ -65,6 +107,13 @@ const importNotes = async (userId, notes) => {
       );
     }
 
+    if (hasControlCharacters(title) || hasControlCharacters(content)) {
+      throw new AppError(
+        `Note ${index + 1}: Hidden characters are not allowed`,
+        400,
+      );
+    }
+
     return {
       title,
       content,
@@ -73,9 +122,7 @@ const importNotes = async (userId, notes) => {
     };
   });
 
-  const importedNotes = await Note.insertMany(validatedNotes);
-
-  return importedNotes.length;
+  return saveImportOnce(userId, importId, validatedNotes);
 };
 
 module.exports = { exportNotes, importNotes };
